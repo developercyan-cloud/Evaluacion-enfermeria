@@ -151,6 +151,7 @@ if(result?.submitted||exam.submitted)return (
 <p>El proceso de selección continuará y recibirá información a través del correo electrónico.</p>
 
 <button className="primary" onClick={pdf}>Descargar PDF individual</button>
+{isProfileAccount&&<button className="resume-scholarship" onClick={reopenOpenQuestions}>Completar las 25 respuestas abiertas pendientes</button>}
 {
 <button className="resume-scholarship" onClick={async()=>{try{const latest=await request('/exam',{headers:headers()});
 const saved=latest.scholarship_percentage;
