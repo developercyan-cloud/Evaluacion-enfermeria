@@ -12,3 +12,5 @@
 .decline-button,.decline-modal{display:block;width:100%;margin-top:10px;background:#eef2f1;color:#52645f;border:1px solid #d9e3df;padding:13px;border-radius:10px;font-weight:700}.decline-button:hover,.decline-modal:hover{background:#e4ebe8}
 
 .resume-scholarship{display:block;width:100%;margin-top:10px;background:#eaf5ee;color:#14743c;border:1px solid #cde7d5;padding:14px;border-radius:10px;font-weight:800}.resume-scholarship:hover{background:#dff0e5}
+
+.scholarship-instruction{margin:0 0 18px;padding:14px 16px;border:1px solid #cfe5d7;border-radius:12px;background:#f0f8f2;color:#286447;font-size:14px;line-height:1.5}
