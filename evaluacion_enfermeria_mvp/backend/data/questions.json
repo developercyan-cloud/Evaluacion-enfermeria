@@ -1953,127 +1953,127 @@
   ],
   "open": [
     {
-      "id": 1,
+      "id": 151,
       "module": "Fundamentos y seguridad del paciente",
       "prompt": "Describa cómo realizaría una verificación segura de identidad antes de un procedimiento y qué haría si encuentra discrepancias."
     },
     {
-      "id": 2,
+      "id": 152,
       "module": "Fundamentos y seguridad del paciente",
       "prompt": "Explique cómo identificaría y reduciría el riesgo de caída de una persona hospitalizada, incluyendo qué comunicaría al equipo."
     },
     {
-      "id": 3,
+      "id": 153,
       "module": "Bioseguridad e higiene de manos",
       "prompt": "Describa los pasos que seguiría ante una exposición accidental a sangre o fluidos biológicos durante el turno."
     },
     {
-      "id": 4,
+      "id": 154,
       "module": "Bioseguridad e higiene de manos",
       "prompt": "Explique cómo seleccionaría y utilizaría los elementos de protección personal según el riesgo de la actividad."
     },
     {
-      "id": 5,
+      "id": 155,
       "module": "Signos vitales y valoración",
       "prompt": "Un paciente presenta un cambio agudo en sus signos vitales respecto a mediciones previas. Describa su valoración inicial, verificación y comunicación."
     },
     {
-      "id": 6,
+      "id": 156,
       "module": "Signos vitales y valoración",
       "prompt": "Explique cómo registraría un dolor referido por el paciente y cómo evaluaría la respuesta a las intervenciones \nindicadas."
     },
     {
-      "id": 7,
+      "id": 157,
       "module": "Administración segura de medicamentos",
       "prompt": "Describa las verificaciones que realizaría antes, durante y después de administrar un medicamento."
     },
     {
-      "id": 8,
+      "id": 158,
       "module": "Administración segura de medicamentos",
       "prompt": "Explique cómo actuaría ante una orden ilegible, una alergia no registrada o una posible reacción adversa."
     },
     {
-      "id": 9,
+      "id": 159,
       "module": "Prevención y control de infecciones",
       "prompt": "Describa las medidas de cuidado y vigilancia que aplicaría a una persona con un dispositivo invasivo, dentro de su competencia."
     },
     {
-      "id": 10,
+      "id": 160,
       "module": "Prevención y control de infecciones",
       "prompt": "Explique cómo actuaría si observa una ruptura de técnica aséptica durante un procedimiento."
     },
     {
-      "id": 11,
+      "id": 161,
       "module": "Movilización, piel y cuidado básico",
       "prompt": "Proponga un plan básico de prevención de lesiones por presión para una persona con movilidad reducida, de acuerdo con valoración y protocolo."
     },
     {
-      "id": 12,
+      "id": 162,
       "module": "Movilización, piel y cuidado básico",
       "prompt": "Describa cómo prepararía y realizaría un traslado seguro de una persona con dependencia funcional."
     },
     {
-      "id": 13,
+      "id": 163,
       "module": "Urgencias y respuesta inicial",
       "prompt": "Una persona presenta dificultad respiratoria súbita. Describa las acciones inmediatas, la solicitud de ayuda y la información que entregaría al equipo."
     },
     {
-      "id": 14,
+      "id": 164,
       "module": "Urgencias y respuesta inicial",
       "prompt": "Explique cómo actuaría ante una persona que no responde y no respira \nnormalmente, de acuerdo con su entrenamiento y el protocolo institucional."
     },
     {
-      "id": 15,
+      "id": 165,
       "module": "Comunicación, ética y derechos",
       "prompt": "Describa cómo protegería la confidencialidad cuando un familiar solicita información clínica sin autorización."
     },
     {
-      "id": 16,
+      "id": 166,
       "module": "Comunicación, ética y derechos",
       "prompt": "Explique cómo \ngarantizaría una comunicación respetuosa y comprensible con una persona que manifiesta temor o rechaza un procedimiento."
     },
     {
-      "id": 17,
+      "id": 167,
       "module": "Documentación y continuidad",
       "prompt": "Describa qué información considera indispensable en un relevo de turno para asegurar continuidad y seguridad del cuidado."
     },
     {
-      "id": 18,
+      "id": 168,
       "module": "Documentación y continuidad",
       "prompt": "Explique cómo corregiría un error en un registro clínico manteniendo la trazabilidad y cumpliendo la política institucional."
     },
     {
-      "id": 19,
+      "id": 169,
       "module": "Salud materna y neonatal",
       "prompt": "Una gestante refiere sangrado vaginal y dolor intenso. Describa cómo priorizaría la atención y qué información comunicaría."
     },
     {
-      "id": 20,
+      "id": 170,
       "module": "Salud materna y \nneonatal",
       "prompt": "Describa qué signos de alarma observaría en un recién nacido y cómo escalaría un hallazgo preocupante."
     },
     {
-      "id": 21,
+      "id": 171,
       "module": "Pediatría y cuidado familiar",
       "prompt": "Explique qué verificaciones realizaría antes de administrar un medicamento pediátrico prescrito por peso."
     },
     {
-      "id": 22,
+      "id": 172,
       "module": "Pediatría y cuidado familiar",
       "prompt": "Describa cómo respondería ante un niño con signos de dificultad respiratoria mientras llega el equipo de atención."
     },
     {
-      "id": 23,
+      "id": 173,
       "module": "Salud mental y trato humanizado",
       "prompt": "Una persona expresa ideas de hacerse daño. Describa cómo priorizaría su seguridad y activaría apoyo."
     },
     {
-      "id": 24,
+      "id": 174,
       "module": "Salud mental y trato humanizado",
       "prompt": "Explique cómo abordaría una situación de agitación manteniendo la seguridad, dignidad y comunicación terapéutica."
     },
     {
-      "id": 25,
+      "id": 175,
       "module": "Nutrición, eliminación y balance",
       "prompt": "Describa cómo vigilaría el balance de líquidos y qué hallazgos comunicaría oportunamente."
     }
