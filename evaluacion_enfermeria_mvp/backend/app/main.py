@@ -119,6 +119,12 @@ def scholarship_spin(candidate: Candidate = Depends(current_candidate), db: Sess
         db.add(row)
         db.commit()
         db.refresh(row)
+    elif row.percentage not in (40, 60):
+        # Repair legacy/invalid values while preserving the existing record.
+        row.percentage = random.choice([40, 60])
+        row.spun_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(row)
     return {"saved": True, "percentage": row.percentage}
 
 @app.get("/exam")
