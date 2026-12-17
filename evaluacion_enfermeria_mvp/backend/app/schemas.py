@@ -14,3 +14,7 @@ class SubmitResult(BaseModel):
     incorrect: int
     percentage: float
     open_pending_review: int
+
+
+class ProfileDecisionInput(BaseModel):
+    decision: str = Field(pattern="^(accepted|declined)$")
