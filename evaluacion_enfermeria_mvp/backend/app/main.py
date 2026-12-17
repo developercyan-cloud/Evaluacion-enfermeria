@@ -1,0 +1,149 @@
+import json, os, io
+from pathlib import Path
+from datetime import datetime, timezone
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from sqlalchemy.orm import Session
+from reportlab.lib.pagesizes import letter
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import inch
+
+from .database import Base, engine, get_db
+from .models import Candidate, Attempt, Answer
+from .schemas import LoginInput, SaveAnswer
+from .security import hash_password, verify_password, create_token, current_candidate
+
+Base.metadata.create_all(bind=engine)
+app = FastAPI(title="Evaluación privada de enfermería", version="1.0.0")
+
+origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if x.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["GET","POST"], allow_headers=["Authorization","Content-Type"])
+
+BANK_PATH = Path(__file__).resolve().parents[1] / "data" / "questions.json"
+
+def load_bank():
+    try:
+        data = json.loads(BANK_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return {"objective": [], "open": []}
+    return {"objective": data.get("objective", []), "open": data.get("open", [])}
+
+def seed_candidates(db: Session):
+    configs = [
+        ("CANDIDATE1_USERNAME", "CANDIDATE1_PASSWORD", "CANDIDATE1_NAME"),
+        ("CANDIDATE2_USERNAME", "CANDIDATE2_PASSWORD", "CANDIDATE2_NAME"),
+    ]
+    for ukey, pkey, nkey in configs:
+        username, password = os.getenv(ukey), os.getenv(pkey)
+        if not username or not password:
+            continue
+        row = db.query(Candidate).filter_by(username=username).first()
+        if not row:
+            row = Candidate(username=username, display_name=os.getenv(nkey, username), password_hash=hash_password(password))
+            db.add(row)
+            db.flush()
+            db.add(Attempt(candidate_id=row.id))
+    db.commit()
+
+with next(get_db()) as _db:
+    seed_candidates(_db)
+
+def get_attempt(db, candidate):
+    attempt = db.query(Attempt).filter_by(candidate_id=candidate.id).first()
+    if not attempt:
+        attempt = Attempt(candidate_id=candidate.id)
+        db.add(attempt); db.commit(); db.refresh(attempt)
+    return attempt
+
+@app.get("/health")
+def health():
+    bank = load_bank()
+    return {"status":"ok", "objective_count":len(bank["objective"]), "open_count":len(bank["open"]), "bank_ready":len(bank["objective"]) == 150 and len(bank["open"]) == 25}
+
+@app.post("/auth/login")
+def login(body: LoginInput, db: Session = Depends(get_db)):
+    candidate = db.query(Candidate).filter_by(username=body.username).first()
+    if not candidate or not verify_password(body.password, candidate.password_hash):
+        raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos")
+    if candidate.attempt and candidate.attempt.submitted:
+        return {"access_token": create_token(candidate.id), "token_type":"bearer", "submitted":True}
+    return {"access_token": create_token(candidate.id), "token_type":"bearer", "submitted":False}
+
+@app.get("/exam")
+def exam(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    bank = load_bank()
+    if len(bank["objective"]) != 150 or len(bank["open"]) != 25:
+        raise HTTPException(status_code=503, detail="La evaluación aún no está configurada con 150 preguntas objetivas y 25 abiertas.")
+    attempt = get_attempt(db, candidate)
+    saved = {a.question_id:a.answer for a in attempt.answers}
+    # Never expose correct answers.
+    objective = [{k:v for k,v in q.items() if k != "correct"} for q in bank["objective"]]
+    return {"candidate":candidate.display_name, "objective":objective, "open":bank["open"], "answers":saved, "submitted":attempt.submitted}
+
+@app.post("/answers")
+def save_answer(body: SaveAnswer, candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    bank = load_bank()
+    valid_ids = {q["id"] for q in bank["objective"] + bank["open"]}
+    if body.question_id not in valid_ids:
+        raise HTTPException(status_code=404, detail="Pregunta no encontrada")
+    attempt = get_attempt(db, candidate)
+    if attempt.submitted:
+        raise HTTPException(status_code=409, detail="La evaluación ya fue enviada y está bloqueada")
+    q = next(q for q in bank["objective"] + bank["open"] if q["id"] == body.question_id)
+    if q in bank["objective"] and body.answer not in q.get("options", {}):
+        raise HTTPException(status_code=422, detail="Opción inválida")
+    row = db.query(Answer).filter_by(attempt_id=attempt.id, question_id=body.question_id).first()
+    if not row:
+        row = Answer(attempt_id=attempt.id, question_id=body.question_id)
+        db.add(row)
+    row.answer = body.answer
+    db.commit()
+    return {"saved":True}
+
+@app.post("/submit")
+def submit(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    bank = load_bank()
+    if len(bank["objective"]) != 150 or len(bank["open"]) != 25:
+        raise HTTPException(status_code=503, detail="Banco incompleto")
+    attempt = get_attempt(db, candidate)
+    if attempt.submitted:
+        raise HTTPException(status_code=409, detail="La evaluación ya fue enviada")
+    saved = {a.question_id:a.answer for a in attempt.answers}
+    correct = sum(1 for q in bank["objective"] if saved.get(q["id"]) == q["correct"])
+    incorrect = 150 - correct
+    attempt.submitted = True
+    attempt.submitted_at = datetime.now(timezone.utc)
+    db.commit()
+    return {"submitted":True, "correct":correct, "incorrect":incorrect, "percentage":round(correct/150*100,2), "open_pending_review":25}
+
+@app.get("/result.pdf")
+def result_pdf(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    attempt = get_attempt(db, candidate)
+    if not attempt.submitted:
+        raise HTTPException(status_code=403, detail="El PDF estará disponible después de enviar la evaluación")
+    bank = load_bank()
+    saved = {a.question_id:a.answer for a in attempt.answers}
+    correct = sum(1 for q in bank["objective"] if saved.get(q["id"]) == q["correct"])
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=letter, rightMargin=0.65*inch, leftMargin=0.65*inch, topMargin=0.65*inch, bottomMargin=0.65*inch)
+    styles = getSampleStyleSheet()
+    story = [Paragraph("Evaluación de selección — Enfermería", styles["Title"]), Spacer(1, 14)]
+    rows = [
+        ["Candidata", candidate.display_name],
+        ["Usuario", candidate.username],
+        ["Fecha de envío", attempt.submitted_at.strftime("%Y-%m-%d %H:%M UTC") if attempt.submitted_at else ""],
+        ["Preguntas objetivas", "150"],
+        ["Correctas", str(correct)],
+        ["Incorrectas", str(150-correct)],
+        ["Porcentaje objetivo", f"{correct/150*100:.2f}%"],
+        ["Preguntas abiertas", "25 — pendientes de revisión humana"],
+        ["Estado", "Evaluación completada"],
+    ]
+    table = Table(rows, colWidths=[2.1*inch, 4.7*inch])
+    table.setStyle(TableStyle([("BACKGROUND",(0,0),(0,-1),colors.whitesmoke),("GRID",(0,0),(-1,-1),0.4,colors.lightgrey),("VALIGN",(0,0),(-1,-1),"MIDDLE"),("PADDING",(0,0),(-1,-1),8)]))
+    story += [table, Spacer(1, 16), Paragraph("Las respuestas abiertas requieren revisión humana. El porcentaje mostrado corresponde exclusivamente a las 150 preguntas objetivas y no constituye una decisión automática de contratación.", styles["BodyText"]), Spacer(1, 10), Paragraph("Su evaluación ha sido completada. El proceso de selección continuará y recibirá información a través del correo electrónico.", styles["BodyText"])]
+    doc.build(story); buf.seek(0)
+    return StreamingResponse(buf, media_type="application/pdf", headers={"Content-Disposition":"attachment; filename=evaluacion_enfermeria.pdf"})
