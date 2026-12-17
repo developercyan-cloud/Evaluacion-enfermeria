@@ -23,13 +23,26 @@ origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:5173")
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["GET","POST"], allow_headers=["Authorization","Content-Type"])
 
 BANK_PATH = Path(__file__).resolve().parents[1] / "data" / "questions.json"
+BANK_LOAD_ERROR = None
 
 def load_bank():
+    global BANK_LOAD_ERROR
     try:
+        if not BANK_PATH.is_file():
+            raise FileNotFoundError(f"No se encontró el archivo del banco: {BANK_PATH}")
         data = json.loads(BANK_PATH.read_text(encoding="utf-8"))
-    except Exception:
+        if not isinstance(data, dict):
+            raise ValueError("La raíz del JSON debe ser un objeto")
+        objective = data.get("objective", [])
+        open_questions = data.get("open", [])
+        if not isinstance(objective, list) or not isinstance(open_questions, list):
+            raise ValueError("Las claves objective y open deben contener listas")
+        BANK_LOAD_ERROR = None
+        return {"objective": objective, "open": open_questions}
+    except Exception as exc:
+        BANK_LOAD_ERROR = f"{type(exc).__name__}: {exc}"
+        print(f"BANK_LOAD_ERROR: {BANK_LOAD_ERROR}", flush=True)
         return {"objective": [], "open": []}
-    return {"objective": data.get("objective", []), "open": data.get("open", [])}
 
 def seed_candidates(db: Session):
     configs = [
@@ -61,7 +74,15 @@ def get_attempt(db, candidate):
 @app.get("/health")
 def health():
     bank = load_bank()
-    return {"status":"ok", "objective_count":len(bank["objective"]), "open_count":len(bank["open"]), "bank_ready":len(bank["objective"]) == 150 and len(bank["open"]) == 25}
+    return {
+        "status": "ok",
+        "objective_count": len(bank["objective"]),
+        "open_count": len(bank["open"]),
+        "bank_ready": len(bank["objective"]) == 150 and len(bank["open"]) == 25,
+        "bank_file_exists": BANK_PATH.is_file(),
+        "bank_file_size_bytes": BANK_PATH.stat().st_size if BANK_PATH.is_file() else 0,
+        "bank_load_error": BANK_LOAD_ERROR
+    }
 
 @app.post("/auth/login")
 def login(body: LoginInput, db: Session = Depends(get_db)):
