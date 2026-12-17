@@ -41,3 +41,11 @@ class ProfileDecision(Base):
     candidate_id: Mapped[int] = mapped_column(ForeignKey("candidates.id"), unique=True, index=True)
     decision: Mapped[str] = mapped_column(String(20))
     decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ScholarshipSpin(Base):
+    __tablename__ = "scholarship_spins"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    candidate_id: Mapped[int] = mapped_column(ForeignKey("candidates.id"), unique=True, index=True)
+    percentage: Mapped[int] = mapped_column(Integer)
+    spun_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
