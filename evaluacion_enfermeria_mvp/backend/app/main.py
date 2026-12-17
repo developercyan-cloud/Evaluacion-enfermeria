@@ -191,7 +191,7 @@ def result_pdf(candidate: Candidate = Depends(current_candidate), db: Session = 
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=letter, rightMargin=0.65*inch, leftMargin=0.65*inch, topMargin=0.65*inch, bottomMargin=0.65*inch)
     styles = getSampleStyleSheet()
-    story = [Paragraph("Evaluación de selección — Enfermería", styles["Title"]), Spacer(1, 14)]
+    story = [Paragraph("Evaluación de selección Enfermería — Fundación Santa Fe de Bogotá", styles["Title"]), Spacer(1, 14)]
     rows = [
         ["Candidata", candidate.display_name],
         ["Usuario", candidate.username],
