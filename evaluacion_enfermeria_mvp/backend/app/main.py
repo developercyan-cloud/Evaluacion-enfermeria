@@ -102,7 +102,7 @@ def exam(candidate: Candidate = Depends(current_candidate), db: Session = Depend
     saved = {a.question_id:a.answer for a in attempt.answers}
     # Never expose correct answers.
     objective = [{k:v for k,v in q.items() if k != "correct"} for q in bank["objective"]]
-    return {"candidate":candidate.display_name, "objective":objective, "open":bank["open"], "answers":saved, "submitted":attempt.submitted}
+    return {"candidate":candidate.display_name, "username":candidate.username, "objective":objective, "open":bank["open"], "answers":saved, "submitted":attempt.submitted}
 
 @app.post("/answers")
 def save_answer(body: SaveAnswer, candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
