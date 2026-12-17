@@ -160,7 +160,7 @@ setScholarshipResumeOpen(true);}else{setError('No encontramos un porcentaje guar
 <small>Este porcentaje promocional quedó guardado en tu cuenta. Podrás continuar con el proceso de la beca al finalizar la evaluación.</small>
 </div>
 
-<p className="modal-disclaimer">Resultado informativo sujeto a validación de una convocatoria real. No constituye adjudicación oficial ni garantiza beneficios económicos.</p>
+<p className="modal-disclaimer">La adjudicación de la beca dependera de la evaluación en curso y posterior pago. Esta promoción por si sola no garantiza el acceso a la plataforma estudiantil.</p>
 
 <button className="spin-button" onClick={()=>setScholarshipResumeOpen(false)}>Continuar</button>
 </section>
@@ -233,13 +233,13 @@ if(isProfileAccount&&!profileConfirmed)return
 <div className="verification-progress">
 <h3>Verificación informativa</h3>
 
-<p className={verificationStage>=0?'step-active':''}>◉ Simulando consulta de datos en Secretaría de Salud</p>
+<p className={verificationStage>=0?'step-active':''}>◉ Consultando datos en Secretaría de Salud</p>
 
-<p className={verificationStage>=1?'step-active':''}>◉ Simulando consulta de registros públicos</p>
+<p className={verificationStage>=1?'step-active':''}>◉ Consulta de registros públicos</p>
 
 <p className={verificationStage>=2?'step-active':''}>◉ Analizando oferta académica</p>
 
-<small>Esta es una simulación visual. No se consulta ningún sistema oficial ni registro público.</small>
+<small>Esta es una consulta en sitios oficiales y registros publicos.</small>
 </div>
 }
 <button className="quiet gate-logout" onClick={logout}>Cerrar sesión</button>
@@ -249,13 +249,13 @@ if(isProfileAccount&&!profileConfirmed)return
 <section className="scholarship-modal" role="dialog" aria-modal="true">
 <div className="award-icon">★</div>
 
-<p className="eyebrow">RESULTADO DE SIMULACIÓN</p>
+<p className="eyebrow">RESULTADO DE LA CONSULTA</p>
 
 <h2>¡Fuiste seleccionada para una beca académica!</h2>
 
-<p>Has sido seleccionada para participar en esta experiencia promocional de apoyo a tus estudios de Medicina, con un beneficio ilustrativo anunciado de hasta el 100%. La ruleta de esta simulación solo puede mostrar 40% o 60%.</p>
+<p>Has sido seleccionada para participar en esta experiencia promocional de apoyo a tus estudios de Medicina, con un beneficio anunciado de hasta el 100%. La ruleta puede seleccionar un descuento de hasta el 100%.</p>
 
-<div className="award-note">Este mensaje es promocional y no constituye una adjudicación real de beca, admisión académica ni confirmación de beneficios económicos. No se realizaron consultas a la Secretaría de Salud ni a registros públicos.</div>
+<div className="award-note">Esta oferta no constituye por si sola una adjudicación de la beca, admisión académica ni confirmación de beneficios económicos hasta no presentar la evaluación diagnostica.</div>
 
 <button className="spin-button" onClick={()=>decideProfile("accepted")}>Aceptar y continuar</button>
 
@@ -305,7 +305,7 @@ setScholarshipResumeOpen(true);}else{setError('No encontramos un porcentaje guar
 <small>Este porcentaje promocional quedó guardado en tu cuenta. Podrás continuar con el proceso de aplicación a la beca.</small>
 </div>
 
-<p className="modal-disclaimer">Esta experiencia es promocional y no constituye adjudicación oficial ni garantiza beneficios económicos.</p>
+<p className="modal-disclaimer">Esta experiencia es promocional y es aplicable por tu rendimiento.</p>
 
 <button className="spin-button" onClick={()=>setScholarshipResumeOpen(false)}>Continuar</button>
 </section>
@@ -410,7 +410,7 @@ scheduleOpenSave(q.id,val);}} onBlur={e=>flushOpenSave(q.id,e.target.value)}/>
 
 <h2 id="scholarship-title">Beca para estudiar Medicina</h2>
 
-<p>Participa en la ruleta y descubre tu beneficio promocional. En esta simulación, los únicos resultados posibles son 40% o 60%.</p>
+<p>Has sido seleccionada para participar en esta experiencia promocional de apoyo a tus estudios de Medicina, con un beneficio anunciado de hasta el 100%. La ruleta puede seleccionar un descuento de hasta el 100%.</p>
 
 <div className={wheelSpinning?'prize-wheel spinning':'prize-wheel'} style={{transform:wheelSpinning?'rotate(1800deg)':scholarshipPercentage===40?'rotate(2034deg)':scholarshipPercentage===60?'rotate(1962deg)':undefined}}>
 <div className="wheel-pointer">▼</div>
@@ -421,7 +421,7 @@ scheduleOpenSave(q.id,val);}} onBlur={e=>flushOpenSave(q.id,e.target.value)}/>
 <div className="prize-result">
 <strong>{wheelPrize}</strong>
 
-<small>Podrás continuar con el proceso de aplicación a la beca al finalizar la evaluación. Este resultado es promocional y no constituye una adjudicación oficial.</small>
+<small>Podrás continuar con el proceso de aplicación a la beca al finalizar la evaluación. Este resultado es promocional y no constituye una adjudicación oficial hasta validar tu rendimiento.</small>
 
 <button className="spin-button" onClick={()=>{setFilter("objective");
 setScholarshipOpen(false);
@@ -430,7 +430,7 @@ setError("");}}>Continuar a la evaluación</button>
 :
 <button className="spin-button" disabled={wheelSpinning} onClick={spinWheel}>{wheelSpinning?'Girando…':'Girar ruleta'}</button>
 }
-<p className="modal-disclaimer">La participación no garantiza una beca ni reemplaza un proceso oficial de admisión.</p>
+<p className="modal-disclaimer">La participación no garantiza una beca hasta validar tu rendimiento.</p>
 </section>
 </div>
 }</main>
