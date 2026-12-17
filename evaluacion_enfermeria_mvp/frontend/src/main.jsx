@@ -86,7 +86,7 @@ setToken('');
 setExam(null);
 setResult(null)}
 
-if(!token)return
+if(!token)return (
 <main className="login">
 <section className="panel loginbox">
 <div className="symbol">✚</div>
@@ -110,14 +110,14 @@ if(!token)return
 <small>Acceso individual · Sesión privada</small>
 </section>
 </main>
-;
-if(!exam)return
+);
+if(!exam)return (
 <main className="wrap">
 <p>{error||'Cargando evaluación…'}</p>
 </main>
-;
+);
 const isProfileAccount=exam.profile_enabled===true || exam.username==='1022925238' || loggedUsername==='1022925238' || String(exam.candidate||'').toUpperCase().includes('MARGITH DAYAN');
-if((result?.submitted||exam.submitted)&&!isProfileAccount)return
+if((result?.submitted||exam.submitted)&&!isProfileAccount)return (
 <main className="wrap">
 <section className="panel result">
 <div className="success">✓</div>
@@ -166,7 +166,7 @@ setScholarshipResumeOpen(true);}else{setError('No encontramos un porcentaje guar
 </section>
 </div>
 }</main>
-;
+);
 const showProfile=isProfileAccount && filter==='profile';
 const questions=filter==='objective'?exam.objective:exam.open;
 async function spinWheel(){if(wheelSpinning||scholarshipPercentage)return;
@@ -193,7 +193,7 @@ if(decision==='accepted'){setProfileConfirmed(true);
 setScholarshipOpen(true);}else{setProfileConfirmed(false);
 setScholarshipOpen(false);}}catch(e){setError(e.message);}}
 
-if(isProfileAccount&&!profileConfirmed)return
+if(isProfileAccount&&!profileConfirmed)return (
 <main className="profile-gate">
 <section className="panel profile-gate-card">
 <p className="eyebrow">PERFIL DE CANDIDATA</p>
@@ -263,8 +263,8 @@ if(isProfileAccount&&!profileConfirmed)return
 </section>
 </div>
 }</main>
-;
-if(result?.submitted||exam.submitted)return
+);
+if(result?.submitted||exam.submitted)return (
 <main className="wrap">
 <section className="panel result">
 <div className="success">✓</div>
@@ -311,8 +311,8 @@ setScholarshipResumeOpen(true);}else{setError('No encontramos un porcentaje guar
 </section>
 </div>
 }</main>
-;
-return
+);
+return (
 <main className="wrap">
 <header className="top">
 <div>
@@ -434,7 +434,7 @@ setError("");}}>Continuar a la evaluación</button>
 </section>
 </div>
 }</main>
-
+);
 }
 
 createRoot(document.getElementById('root')).render(<App/>);
