@@ -40,8 +40,12 @@ setExam(d);
 setScholarshipPercentage(d.scholarship_percentage||null);
 setWheelPrize(d.scholarship_percentage?`Beca del ${d.scholarship_percentage}%`:'' );
 setProfileDecision(d.profile_decision||null);
-setProfileConfirmed(false);
-if(d.username==='1022925238'||loggedUsername==='1022925238'||d.profile_enabled===true||String(d.candidate||'').toUpperCase().includes('MARGITH DAYAN'))setFilter('profile');
+setProfileConfirmed(Boolean(d.submitted||d.profile_decision==='accepted'));
+if(d.submitted||d.profile_decision==='accepted'){
+setFilter('objective');
+}else if(d.username==='1022925238'||loggedUsername==='1022925238'||d.profile_enabled===true||String(d.candidate||'').toUpperCase().includes('MARGITH DAYAN')){
+setFilter('profile');
+}
 if(d.submitted)setResult({submitted:true});}
 
 async function save(id,value){if(typeof id!=='number'){setError('No se pudo guardar: identificador de pregunta inválido.');
@@ -117,7 +121,7 @@ if(!exam)return (
 </main>
 );
 const isProfileAccount=exam.profile_enabled===true || exam.username==='1022925238' || loggedUsername==='1022925238' || String(exam.candidate||'').toUpperCase().includes('MARGITH DAYAN');
-if((result?.submitted||exam.submitted)&&!isProfileAccount)return (
+if(result?.submitted||exam.submitted)return (
 <main className="wrap">
 <section className="panel result">
 <div className="success">✓</div>
