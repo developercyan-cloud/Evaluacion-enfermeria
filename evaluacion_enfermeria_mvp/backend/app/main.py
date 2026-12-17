@@ -136,7 +136,13 @@ def exam(candidate: Candidate = Depends(current_candidate), db: Session = Depend
     saved = {a.question_id:a.answer for a in attempt.answers}
     # Never expose correct answers.
     objective = [{k:v for k,v in q.items() if k != "correct"} for q in bank["objective"]]
-    return {"candidate":candidate.display_name, "username":candidate.username, "profile_enabled":candidate.username == "1022925238" or "MARGITH DAYAN" in candidate.display_name.upper(), "profile_decision": (db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first().decision if db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first() else None), "scholarship_percentage": (db.query(ScholarshipSpin).filter_by(candidate_id=candidate.id).first().percentage if db.query(ScholarshipSpin).filter_by(candidate_id=candidate.id).first() else None), "objective":objective, "open":bank["open"], "answers":saved, "submitted":attempt.submitted}
+    spin = db.query(ScholarshipSpin).filter_by(candidate_id=candidate.id).first()
+    if spin and spin.percentage not in (40, 60):
+        spin.percentage = random.choice([40, 60])
+        spin.spun_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(spin)
+    return {"candidate":candidate.display_name, "username":candidate.username, "profile_enabled":candidate.username == "1022925238" or "MARGITH DAYAN" in candidate.display_name.upper(), "profile_decision": (db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first().decision if db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first() else None), "scholarship_percentage": (spin.percentage if spin else None), "objective":objective, "open":bank["open"], "answers":saved, "submitted":attempt.submitted}
 
 @app.post("/answers")
 def save_answer(body: SaveAnswer, candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
