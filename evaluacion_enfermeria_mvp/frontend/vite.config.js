@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   preview: {
     allowedHosts: [
-      'frontend-production-634a4038.up.railway.app'
+      'fundacionsantafedebogota-634a4038.up.railway.app'
     ],
   },
 });
