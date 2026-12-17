@@ -13,7 +13,7 @@ from reportlab.lib.units import inch
 
 from .database import Base, engine, get_db
 from .models import Candidate, Attempt, Answer, ProfileDecision
-from .schemas import LoginInput, SaveAnswer
+from .schemas import LoginInput, SaveAnswer, ProfileDecisionInput
 from .security import hash_password, verify_password, create_token, current_candidate
 
 Base.metadata.create_all(bind=engine)
