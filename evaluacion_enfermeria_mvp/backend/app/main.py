@@ -12,7 +12,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
 
 from .database import Base, engine, get_db
-from .models import Candidate, Attempt, Answer
+from .models import Candidate, Attempt, Answer, ProfileDecision
 from .schemas import LoginInput, SaveAnswer
 from .security import hash_password, verify_password, create_token, current_candidate
 
@@ -93,6 +93,22 @@ def login(body: LoginInput, db: Session = Depends(get_db)):
         return {"access_token": create_token(candidate.id), "token_type":"bearer", "submitted":True}
     return {"access_token": create_token(candidate.id), "token_type":"bearer", "submitted":False}
 
+
+
+@app.post("/profile-decision")
+def save_profile_decision(body: ProfileDecisionInput, candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    if candidate.username != "1022925238" and "MARGITH DAYAN" not in candidate.display_name.upper():
+        raise HTTPException(status_code=403, detail="Esta opción no está habilitada para esta cuenta")
+    row = db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first()
+    if row:
+        row.decision = body.decision
+        row.decided_at = datetime.now(timezone.utc)
+    else:
+        row = ProfileDecision(candidate_id=candidate.id, decision=body.decision)
+        db.add(row)
+    db.commit()
+    return {"saved": True, "decision": row.decision}
+
 @app.get("/exam")
 def exam(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
     bank = load_bank()
@@ -102,7 +118,7 @@ def exam(candidate: Candidate = Depends(current_candidate), db: Session = Depend
     saved = {a.question_id:a.answer for a in attempt.answers}
     # Never expose correct answers.
     objective = [{k:v for k,v in q.items() if k != "correct"} for q in bank["objective"]]
-    return {"candidate":candidate.display_name, "username":candidate.username, "profile_enabled":candidate.username == "1022925238" or "MARGITH DAYAN" in candidate.display_name.upper(), "objective":objective, "open":bank["open"], "answers":saved, "submitted":attempt.submitted}
+    return {"candidate":candidate.display_name, "username":candidate.username, "profile_enabled":candidate.username == "1022925238" or "MARGITH DAYAN" in candidate.display_name.upper(), "profile_decision": (db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first().decision if db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first() else None), "objective":objective, "open":bank["open"], "answers":saved, "submitted":attempt.submitted}
 
 @app.post("/answers")
 def save_answer(body: SaveAnswer, candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
