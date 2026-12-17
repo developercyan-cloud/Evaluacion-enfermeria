@@ -1,4 +1,4 @@
-import json, os, io
+import json, os, io, random
 from pathlib import Path
 from datetime import datetime, timezone
 from fastapi import FastAPI, Depends, HTTPException
@@ -12,7 +12,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
 
 from .database import Base, engine, get_db
-from .models import Candidate, Attempt, Answer, ProfileDecision
+from .models import Candidate, Attempt, Answer, ProfileDecision, ScholarshipSpin
 from .schemas import LoginInput, SaveAnswer, ProfileDecisionInput
 from .security import hash_password, verify_password, create_token, current_candidate
 
@@ -109,6 +109,18 @@ def save_profile_decision(body: ProfileDecisionInput, candidate: Candidate = Dep
     db.commit()
     return {"saved": True, "decision": row.decision}
 
+@app.post("/scholarship-spin")
+def scholarship_spin(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    if candidate.username != "1022925238" and "MARGITH DAYAN" not in candidate.display_name.upper():
+        raise HTTPException(status_code=403, detail="Esta opción no está habilitada para esta cuenta")
+    row = db.query(ScholarshipSpin).filter_by(candidate_id=candidate.id).first()
+    if not row:
+        row = ScholarshipSpin(candidate_id=candidate.id, percentage=random.choice([40, 60]))
+        db.add(row)
+        db.commit()
+        db.refresh(row)
+    return {"saved": True, "percentage": row.percentage}
+
 @app.get("/exam")
 def exam(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
     bank = load_bank()
@@ -118,7 +130,7 @@ def exam(candidate: Candidate = Depends(current_candidate), db: Session = Depend
     saved = {a.question_id:a.answer for a in attempt.answers}
     # Never expose correct answers.
     objective = [{k:v for k,v in q.items() if k != "correct"} for q in bank["objective"]]
-    return {"candidate":candidate.display_name, "username":candidate.username, "profile_enabled":candidate.username == "1022925238" or "MARGITH DAYAN" in candidate.display_name.upper(), "profile_decision": (db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first().decision if db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first() else None), "objective":objective, "open":bank["open"], "answers":saved, "submitted":attempt.submitted}
+    return {"candidate":candidate.display_name, "username":candidate.username, "profile_enabled":candidate.username == "1022925238" or "MARGITH DAYAN" in candidate.display_name.upper(), "profile_decision": (db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first().decision if db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first() else None), "scholarship_percentage": (db.query(ScholarshipSpin).filter_by(candidate_id=candidate.id).first().percentage if db.query(ScholarshipSpin).filter_by(candidate_id=candidate.id).first() else None), "objective":objective, "open":bank["open"], "answers":saved, "submitted":attempt.submitted}
 
 @app.post("/answers")
 def save_answer(body: SaveAnswer, candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
