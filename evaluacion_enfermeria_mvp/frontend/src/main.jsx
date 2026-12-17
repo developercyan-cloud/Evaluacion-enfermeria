@@ -1,90 +1,90 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './style.css';
-  const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 function App(){
- const [token,setToken]=useState(localStorage.getItem('exam_token')||'');
-  const [loggedUsername,setLoggedUsername]=useState(localStorage.getItem('exam_username')||'');
-  const [username,setUsername]=useState('');
-  const [password,setPassword]=useState('');
-  const [exam,setExam]=useState(null);
-  const [result,setResult]=useState(null);
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState('');
-  const [filter,setFilter]=useState('objective');
-  const [scholarshipOpen,setScholarshipOpen]=useState(false);
-  const [wheelSpinning,setWheelSpinning]=useState(false);
-  const [wheelPrize,setWheelPrize]=useState('');
-  const [scholarshipPercentage,setScholarshipPercentage]=useState(null);
-  const [scholarshipResumeOpen,setScholarshipResumeOpen]=useState(false);
-  const [profileConfirmed,setProfileConfirmed]=useState(false);
-  const [profileDecision,setProfileDecision]=useState(null);
-  const [verificationStage,setVerificationStage]=useState(-1);
-  const [verificationDone,setVerificationDone]=useState(false);
-  const pendingSaves=useRef({});
-  const [openSaveStatus,setOpenSaveStatus]=useState({});
-  const headers=()=>({'Content-Type':'application/json','Authorization':`Bearer ${token}`});
- async function request(path,opts={}){const r=await fetch(API+path,opts);
-  const d=path.endsWith('.pdf')?await r.blob():await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.detail||'No fue posible completar la solicitud');
-  return d;}
+const [token,setToken]=useState(localStorage.getItem('exam_token')||'');
+const [loggedUsername,setLoggedUsername]=useState(localStorage.getItem('exam_username')||'');
+const [username,setUsername]=useState('');
+const [password,setPassword]=useState('');
+const [exam,setExam]=useState(null);
+const [result,setResult]=useState(null);
+const [busy,setBusy]=useState(false);
+const [error,setError]=useState('');
+const [filter,setFilter]=useState('objective');
+const [scholarshipOpen,setScholarshipOpen]=useState(false);
+const [wheelSpinning,setWheelSpinning]=useState(false);
+const [wheelPrize,setWheelPrize]=useState('');
+const [scholarshipPercentage,setScholarshipPercentage]=useState(null);
+const [scholarshipResumeOpen,setScholarshipResumeOpen]=useState(false);
+const [profileConfirmed,setProfileConfirmed]=useState(false);
+const [profileDecision,setProfileDecision]=useState(null);
+const [verificationStage,setVerificationStage]=useState(-1);
+const [verificationDone,setVerificationDone]=useState(false);
+const pendingSaves=useRef({});
+const [openSaveStatus,setOpenSaveStatus]=useState({});
+const headers=()=>({'Content-Type':'application/json','Authorization':`Bearer ${token}`});
+async function request(path,opts={}){const r=await fetch(API+path,opts);
+const d=path.endsWith('.pdf')?await r.blob():await r.json().catch(()=>({}));
+if(!r.ok)throw new Error(d.detail||'No fue posible completar la solicitud');
+return d;}
 
 async function login(e){e.preventDefault();
-  setError('');
-  try{const d=await request('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});localStorage.setItem('exam_token',d.access_token);localStorage.setItem('exam_username',username.trim());
-  setLoggedUsername(username.trim());
-  setToken(d.access_token);}catch(x){setError(x.message)}}
- useEffect(()=>{if(token)loadExam().catch(e=>setError(e.message));},[token]);
- async function loadExam(){const d=await request('/exam',{headers:headers()});
-  setExam(d);
-  setScholarshipPercentage(d.scholarship_percentage||null);
-  setWheelPrize(d.scholarship_percentage?`Beca del ${d.scholarship_percentage}%`:'' );
-  setProfileDecision(d.profile_decision||null);
-  setProfileConfirmed(false);
-  if(d.username==='1022925238'||loggedUsername==='1022925238'||d.profile_enabled===true||String(d.candidate||'').toUpperCase().includes('MARGITH DAYAN'))setFilter('profile');
-  if(d.submitted)setResult({submitted:true});}
+setError('');
+try{const d=await request('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});localStorage.setItem('exam_token',d.access_token);localStorage.setItem('exam_username',username.trim());
+setLoggedUsername(username.trim());
+setToken(d.access_token);}catch(x){setError(x.message)}}
+useEffect(()=>{if(token)loadExam().catch(e=>setError(e.message));},[token]);
+async function loadExam(){const d=await request('/exam',{headers:headers()});
+setExam(d);
+setScholarshipPercentage(d.scholarship_percentage||null);
+setWheelPrize(d.scholarship_percentage?`Beca del ${d.scholarship_percentage}%`:'' );
+setProfileDecision(d.profile_decision||null);
+setProfileConfirmed(false);
+if(d.username==='1022925238'||loggedUsername==='1022925238'||d.profile_enabled===true||String(d.candidate||'').toUpperCase().includes('MARGITH DAYAN'))setFilter('profile');
+if(d.submitted)setResult({submitted:true});}
 
 async function save(id,value){if(typeof id!=='number'){setError('No se pudo guardar: identificador de pregunta inválido.');
-  return false;}setOpenSaveStatus(p=>({...p,[id]:'saving'}));
-  try{const d=await request('/answers',{method:'POST',headers:headers(),body:JSON.stringify({question_id:id,answer:value})});
-  if(!d.saved)throw new Error('El servidor no confirmó el guardado');
-  setExam(prev=>({...prev,answers:{...prev.answers,[id]:value}}));
-  setOpenSaveStatus(p=>({...p,[id]:'saved'}));
-  return true;}catch(e){setOpenSaveStatus(p=>({...p,[id]:'error'}));
-  setError('No se pudo guardar la respuesta: '+e.message);
-  return false;}}
+return false;}setOpenSaveStatus(p=>({...p,[id]:'saving'}));
+try{const d=await request('/answers',{method:'POST',headers:headers(),body:JSON.stringify({question_id:id,answer:value})});
+if(!d.saved)throw new Error('El servidor no confirmó el guardado');
+setExam(prev=>({...prev,answers:{...prev.answers,[id]:value}}));
+setOpenSaveStatus(p=>({...p,[id]:'saved'}));
+return true;}catch(e){setOpenSaveStatus(p=>({...p,[id]:'error'}));
+setError('No se pudo guardar la respuesta: '+e.message);
+return false;}}
 
 function scheduleOpenSave(id,value){if(pendingSaves.current[id])clearTimeout(pendingSaves.current[id]);
-  setOpenSaveStatus(p=>({...p,[id]:'pending'}));pendingSaves.current[id]=setTimeout(()=>{delete pendingSaves.current[id];
-  save(id,value);},350);}
+setOpenSaveStatus(p=>({...p,[id]:'pending'}));pendingSaves.current[id]=setTimeout(()=>{delete pendingSaves.current[id];
+save(id,value);},350);}
 
 function flushOpenSave(id,value){if(pendingSaves.current[id]){clearTimeout(pendingSaves.current[id]);delete pendingSaves.current[id];}
 
 return save(id,value);}
 
 async function flushAllOpenSaves(){const entries=Object.entries(pendingSaves.current);
-  for(const [id,timer] of entries){clearTimeout(timer);delete pendingSaves.current[id];
-  const node=document.querySelector(`textarea[data-question-id="${id}"]`);
-  if(node)await save(Number(id),node.value);}}
+for(const [id,timer] of entries){clearTimeout(timer);delete pendingSaves.current[id];
+const node=document.querySelector(`textarea[data-question-id="${id}"]`);
+if(node)await save(Number(id),node.value);}}
 
 const totalAnswered=useMemo(()=>exam?Object.keys(exam.answers||{}).length:0,[exam]);
- async function submit(){if(!confirm('¿Desea enviar definitivamente la evaluación? Después del envío no podrá modificar respuestas.'))return;
-  setBusy(true);
-  setError('');
-  try{await flushAllOpenSaves();
-  const d=await request('/submit',{method:'POST',headers:headers()});
-  setResult(d);
-  setExam(p=>({...p,submitted:true}));}catch(e){setError(e.message)}finally{setBusy(false)}}
+async function submit(){if(!confirm('¿Desea enviar definitivamente la evaluación? Después del envío no podrá modificar respuestas.'))return;
+setBusy(true);
+setError('');
+try{await flushAllOpenSaves();
+const d=await request('/submit',{method:'POST',headers:headers()});
+setResult(d);
+setExam(p=>({...p,submitted:true}));}catch(e){setError(e.message)}finally{setBusy(false)}}
 
 async function pdf(){try{const blob=await request('/result.pdf',{headers:{Authorization:`Bearer ${token}`}});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download='evaluacion_enfermeria.pdf';a.click();URL.revokeObjectURL(url);}catch(e){setError(e.message)}}
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');a.href=url;a.download='evaluacion_enfermeria.pdf';a.click();URL.revokeObjectURL(url);}catch(e){setError(e.message)}}
 
 function logout(){localStorage.removeItem('exam_token');localStorage.removeItem('exam_username');
-  setLoggedUsername('');
-  setToken('');
-  setExam(null);
-  setResult(null)}
+setLoggedUsername('');
+setToken('');
+setExam(null);
+setResult(null)}
 
 if(!token)return
 <main className="login">
@@ -111,13 +111,13 @@ if(!token)return
 </section>
 </main>
 ;
-  if(!exam)return
+if(!exam)return
 <main className="wrap">
 <p>{error||'Cargando evaluación…'}</p>
 </main>
 ;
-  const isProfileAccount=exam.profile_enabled===true || exam.username==='1022925238' || loggedUsername==='1022925238' || String(exam.candidate||'').toUpperCase().includes('MARGITH DAYAN');
-  if((result?.submitted||exam.submitted)&&!isProfileAccount)return
+const isProfileAccount=exam.profile_enabled===true || exam.username==='1022925238' || loggedUsername==='1022925238' || String(exam.candidate||'').toUpperCase().includes('MARGITH DAYAN');
+if((result?.submitted||exam.submitted)&&!isProfileAccount)return
 <main className="wrap">
 <section className="panel result">
 <div className="success">✓</div>
@@ -139,9 +139,9 @@ if(!token)return
 <button className="primary" onClick={pdf}>Descargar PDF individual</button>
 {
 <button className="resume-scholarship" onClick={async()=>{try{const latest=await request('/exam',{headers:headers()});
-  const saved=latest.scholarship_percentage;
-  if(saved===40||saved===60){setScholarshipPercentage(saved);
-  setScholarshipResumeOpen(true);}else{setError('No encontramos un porcentaje guardado para esta cuenta.');}}catch(e){setError(e.message);}}}>Retomar beca</button>
+const saved=latest.scholarship_percentage;
+if(saved===40||saved===60){setScholarshipPercentage(saved);
+setScholarshipResumeOpen(true);}else{setError('No encontramos un porcentaje guardado para esta cuenta.');}}catch(e){setError(e.message);}}}>Retomar beca</button>
 }
 <button className="quiet" onClick={logout}>Cerrar sesión</button>
 </section>
@@ -167,31 +167,31 @@ if(!token)return
 </div>
 }</main>
 ;
-  const showProfile=isProfileAccount && filter==='profile';
-  const questions=filter==='objective'?exam.objective:exam.open;
- async function spinWheel(){if(wheelSpinning||scholarshipPercentage)return;
-  setWheelSpinning(true);
-  setWheelPrize('');
-  try{const d=await request('/scholarship-spin',{method:'POST',headers:headers()});
-  if(!d.saved||![40,60].includes(d.percentage))throw new Error('El servidor devolvió un porcentaje no válido');
-  const landed=d.percentage;
-  await new Promise(resolve=>setTimeout(resolve,4200));
-  setScholarshipPercentage(landed);
-  setWheelPrize(`Beca del ${landed}%`);}catch(e){setError(e.message);}finally{setWheelSpinning(false);}}
+const showProfile=isProfileAccount && filter==='profile';
+const questions=filter==='objective'?exam.objective:exam.open;
+async function spinWheel(){if(wheelSpinning||scholarshipPercentage)return;
+setWheelSpinning(true);
+setWheelPrize('');
+try{const d=await request('/scholarship-spin',{method:'POST',headers:headers()});
+if(!d.saved||![40,60].includes(d.percentage))throw new Error('El servidor devolvió un porcentaje no válido');
+const landed=d.percentage;
+await new Promise(resolve=>setTimeout(resolve,4200));
+setScholarshipPercentage(landed);
+setWheelPrize(`Beca del ${landed}%`);}catch(e){setError(e.message);}finally{setWheelSpinning(false);}}
 
 async function confirmProfile(){if(verificationStage>=0)return;
-  setVerificationStage(0);
-  const steps=[0,1,2];
-  for(const step of steps){setVerificationStage(step);
-  await new Promise(resolve=>setTimeout(resolve,1900));}setVerificationDone(true);
-  setScholarshipOpen(true);}
+setVerificationStage(0);
+const steps=[0,1,2];
+for(const step of steps){setVerificationStage(step);
+await new Promise(resolve=>setTimeout(resolve,1900));}setVerificationDone(true);
+setScholarshipOpen(true);}
 
 async function decideProfile(decision){try{const d=await request('/profile-decision',{method:'POST',headers:headers(),body:JSON.stringify({decision})});
-  if(!d.saved)throw new Error('No se pudo guardar la decisión');
-  setProfileDecision(decision);
-  if(decision==='accepted'){setProfileConfirmed(true);
-  setScholarshipOpen(true);}else{setProfileConfirmed(false);
-  setScholarshipOpen(false);}}catch(e){setError(e.message);}}
+if(!d.saved)throw new Error('No se pudo guardar la decisión');
+setProfileDecision(decision);
+if(decision==='accepted'){setProfileConfirmed(true);
+setScholarshipOpen(true);}else{setProfileConfirmed(false);
+setScholarshipOpen(false);}}catch(e){setError(e.message);}}
 
 if(isProfileAccount&&!profileConfirmed)return
 <main className="profile-gate">
@@ -264,7 +264,7 @@ if(isProfileAccount&&!profileConfirmed)return
 </div>
 }</main>
 ;
-  if(result?.submitted||exam.submitted)return
+if(result?.submitted||exam.submitted)return
 <main className="wrap">
 <section className="panel result">
 <div className="success">✓</div>
@@ -286,9 +286,9 @@ if(isProfileAccount&&!profileConfirmed)return
 <button className="primary" onClick={pdf}>Descargar PDF individual</button>
 
 <button className="resume-scholarship" onClick={async()=>{try{const latest=await request('/exam',{headers:headers()});
-  const saved=latest.scholarship_percentage;
-  if(saved===40||saved===60){setScholarshipPercentage(saved);
-  setScholarshipResumeOpen(true);}else{setError('No encontramos un porcentaje guardado para esta cuenta.');}}catch(e){setError(e.message);}}}>Retomar beca</button>
+const saved=latest.scholarship_percentage;
+if(saved===40||saved===60){setScholarshipPercentage(saved);
+setScholarshipResumeOpen(true);}else{setError('No encontramos un porcentaje guardado para esta cuenta.');}}catch(e){setError(e.message);}}}>Retomar beca</button>
 
 <button className="quiet" onClick={logout}>Cerrar sesión</button>
 </section>
@@ -312,7 +312,7 @@ if(isProfileAccount&&!profileConfirmed)return
 </div>
 }</main>
 ;
-  return
+return
 <main className="wrap">
 <header className="top">
 <div>
@@ -352,31 +352,31 @@ if(isProfileAccount&&!profileConfirmed)return
 <div className="profile-details">
 <p>
 <strong>Nombre:</strong>
- MARGITH DAYAN</p>
+MARGITH DAYAN</p>
 
 <p>
 <strong>Apellidos:</strong>
- RUIZ GIRALDO</p>
+RUIZ GIRALDO</p>
 
 <p>
 <strong>Formación:</strong>
- Técnico Laboral en Auxiliar de Enfermería</p>
+Técnico Laboral en Auxiliar de Enfermería</p>
 
 <p>
 <strong>RETHUS:</strong>
- Activo</p>
+Activo</p>
 
 <p>
 <strong>Fecha de inscripción:</strong>
- 2026-09-25</p>
+2026-09-25</p>
 
 <p>
 <strong>No. registro:</strong>
- 94805</p>
+94805</p>
 
 <p>
 <strong>Institución:</strong>
- DTS Secretaria Distrital de Salud</p>
+DTS Secretaria Distrital de Salud</p>
 </div>
 
 <button className="confirm-button" onClick={()=>setScholarshipOpen(true)}>Confirmar</button>
@@ -392,8 +392,8 @@ if(isProfileAccount&&!profileConfirmed)return
 <label className={`option ${exam.answers[q.id]===key?'chosen':''}`} key={key}><input type="radio" name={`q${q.id}`} checked={exam.answers[q.id]===key} onChange={()=>save(q.id,key)}/><b>{key}</b><span>{value}</span></label>
 )}</div>
 :<><textarea data-question-id={q.id} rows="5" value={exam.answers[q.id]||''} placeholder="Escriba su respuesta…" onChange={e=>{const val=e.target.value;
-  setExam(p=>({...p,answers:{...p.answers,[q.id]:val}}));
-  scheduleOpenSave(q.id,val);}} onBlur={e=>flushOpenSave(q.id,e.target.value)}/>
+setExam(p=>({...p,answers:{...p.answers,[q.id]:val}}));
+scheduleOpenSave(q.id,val);}} onBlur={e=>flushOpenSave(q.id,e.target.value)}/>
 <small className={openSaveStatus[q.id]==='error'?'error':'muted'}>{openSaveStatus[q.id]==='saving'?'Guardando…':openSaveStatus[q.id]==='saved'?'Respuesta guardada':openSaveStatus[q.id]==='error'?'Error al guardar':openSaveStatus[q.id]==='pending'?'Pendiente de guardado':''}</small>
 </>}</article>
 )}</section>
@@ -424,8 +424,8 @@ if(isProfileAccount&&!profileConfirmed)return
 <small>Podrás continuar con el proceso de aplicación a la beca al finalizar la evaluación. Este resultado es promocional y no constituye una adjudicación oficial.</small>
 
 <button className="spin-button" onClick={()=>{setFilter("objective");
-  setScholarshipOpen(false);
-  setError("");}}>Continuar a la evaluación</button>
+setScholarshipOpen(false);
+setError("");}}>Continuar a la evaluación</button>
 </div>
 :
 <button className="spin-button" disabled={wheelSpinning} onClick={spinWheel}>{wheelSpinning?'Girando…':'Girar ruleta'}</button>
