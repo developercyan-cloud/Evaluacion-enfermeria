@@ -33,3 +33,11 @@ class Answer(Base):
     question_id: Mapped[int] = mapped_column(Integer)
     answer: Mapped[str] = mapped_column(Text, default="")
     attempt = relationship("Attempt", back_populates="answers")
+
+
+class ProfileDecision(Base):
+    __tablename__ = "profile_decisions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    candidate_id: Mapped[int] = mapped_column(ForeignKey("candidates.id"), unique=True, index=True)
+    decision: Mapped[str] = mapped_column(String(20))
+    decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
