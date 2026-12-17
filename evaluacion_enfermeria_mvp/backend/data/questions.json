@@ -1,5 +1,2140 @@
 {
-  "objective": [],
-  "open": [],
-  "_notice": "Plantilla vacía. Cargar 150 preguntas objetivas revisadas y 25 abiertas antes de habilitar candidatas."
+  "objective": [
+    {
+      "id": 1,
+      "module": "Fundamentos y seguridad del paciente",
+      "role_focus": "common",
+      "prompt": "Antes de realizar un procedimiento, ¿qué acción ayuda a confirmar que se atenderá a la persona correcta?",
+      "options": {
+        "A": "Preguntar únicamente el número de habitación",
+        "B": "Verificar dos identificadores definidos por la institución",
+        "C": "Reconocer a la persona por su apariencia",
+        "D": "Preguntar a otro paciente"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 2,
+      "module": "Fundamentos y seguridad del paciente",
+      "role_focus": "common",
+      "prompt": "Al identificar un riesgo de caída, ¿cuál es la acción inicial más apropiada?",
+      "options": {
+        "A": "Retirar todos los elementos de apoyo",
+        "B": "Ignorar el riesgo si la persona camina",
+        "C": "Aplicar las medidas de 
+prevención indicadas y comunicar el riesgo",
+        "D": "Restringir siempre a la persona"
+      },
+      "correct": "C"
+    },
+    {
+      "id": 3,
+      "module": "Fundamentos y seguridad del paciente",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si se detecta que una baranda o freno de la cama no funciona?",
+      "options": {
+        "A": "Continuar y reportarlo al final del turno",
+        "B": "Asegurar una alternativa 
+segura y reportar de inmediato",
+        "C": "Pedir al paciente que tenga cuidado",
+        "D": "Desconectar el timbre"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 4,
+      "module": "Fundamentos y seguridad del paciente",
+      "role_focus": "common",
+      "prompt": "¿Cuál es una práctica adecuada antes de trasladar a una persona?",
+      "options": {
+        "A": "Explicar el procedimiento y valorar la ayuda necesaria",
+        "B": "Moverla sin avisar para 
+ahorrar tiempo",
+        "C": "Retirar el calzado antideslizante",
+        "D": "Usar siempre una sola persona"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 5,
+      "module": "Fundamentos y seguridad del paciente",
+      "role_focus": "common",
+      "prompt": "¿Qué principio orienta la identificación segura de muestras?",
+      "options": {
+        "A": "Etiquetarlas lejos del paciente al final del turno",
+        "B": "Rotularlas junto a la persona y verificar identificadores",
+        "C": "Usar solo el número de cama",
+        "D": "Confiar en la memoria"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 6,
+      "module": "Fundamentos y seguridad del paciente",
+      "role_focus": "common",
+      "prompt": "Si un paciente expresa temor antes de un procedimiento, ¿qué respuesta es más adecuada?",
+      "options": {
+        "A": "Minimizar su 
+preocupación",
+        "B": "Explicar con lenguaje claro y escuchar sus inquietudes",
+        "C": "Evitar responder",
+        "D": "Prometer que no sentirá nada"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 7,
+      "module": "Fundamentos y seguridad del paciente",
+      "role_focus": "common",
+      "prompt": "¿Qué acción favorece la continuidad del cuidado al cambiar de turno?",
+      "options": {
+        "A": "Entregar información 
+relevante, clara y verificable",
+        "B": "Transmitir solo los diagnósticos",
+        "C": "Omitir cambios menores",
+        "D": "Confiar en mensajes informales"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 8,
+      "module": "Fundamentos y seguridad del paciente",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante un equipo clínico con alarma persistente cuyo origen se desconoce?",
+      "options": {
+        "A": "Silenciarlo permanentemente",
+        "B": "Evaluar la situación, asegurar al paciente y solicitar apoyo según protocolo",
+        "C": "Desconectarlo sin valoración",
+        "D": "Esperar al siguiente turno"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 9,
+      "module": "Fundamentos y seguridad del paciente",
+      "role_focus": "common",
+      "prompt": "¿Cuál es una conducta segura al dejar a una 
+persona con movilidad limitada?",
+      "options": {
+        "A": "Dejar objetos esenciales fuera de alcance",
+        "B": "Dejar timbre y elementos necesarios al alcance",
+        "C": "Elevar la cama al máximo",
+        "D": "Retirar ayudas técnicas"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 10,
+      "module": "Fundamentos y seguridad del paciente",
+      "role_focus": "common",
+      "prompt": "¿Qué caracteriza un reporte de incidente de 
+seguridad?",
+      "options": {
+        "A": "Busca identificar oportunidades de mejora sin ocultar hechos",
+        "B": "Se realiza solo si hubo daño grave",
+        "C": "Reemplaza la atención inmediata",
+        "D": "Debe incluir opiniones no verificadas"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 11,
+      "module": "Bioseguridad e higiene de manos",
+      "role_focus": "common",
+      "prompt": "¿Cuál es la medida más importante para reducir la transmisión de microorganismos durante la atención?",
+      "options": {
+        "A": "Uso rutinario de doble guante",
+        "B": "Higiene de manos en los momentos indicados",
+        "C": "Uso de tapabocas en todo contexto sin valoración",
+        "D": "Perfumar las manos"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 12,
+      "module": "Bioseguridad e higiene de manos",
+      "role_focus": "common",
+      "prompt": "Si las manos están visiblemente sucias, ¿qué método corresponde?",
+      "options": {
+        "A": "Fricción con preparado alcohólico únicamente",
+        "B": "Lavado con agua y jabón",
+        "C": "Usar guantes sin higiene",
+        "D": "Limpiarlas con una toalla seca"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 13,
+      "module": "Bioseguridad e higiene de manos",
+      "role_focus": "common",
+      "prompt": "¿Cuándo deben cambiarse los guantes?",
+      "options": {
+        "A": "Entre pacientes y cuando se pasa de una tarea contaminada a otra limpia",
+        "B": "Solo al terminar el turno",
+        "C": "Nunca si no están rotos",
+        "D": "Después de tocar el entorno, aunque se siga con la misma tarea"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 14,
+      "module": "Bioseguridad e higiene de manos",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse después de una exposición accidental a material biológico?",
+      "options": {
+        "A": "Ocultarla si no hay síntomas",
+        "B": "Realizar medidas inmediatas y reportar según el protocolo institucional",
+        "C": "Esperar varios días",
+        "D": "Aplicar sustancias irritantes"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 15,
+      "module": "Bioseguridad e higiene de manos",
+      "role_focus": "common",
+      "prompt": "¿Qué práctica es correcta al retirar elementos de protección personal?",
+      "options": {
+        "A": "Retirarlos evitando contaminar piel y ropa y realizar higiene de manos",
+        "B": "Sacudirlos antes de retirarlos",
+        "C": "Guardarlos para otro paciente",
+        "D": "Tocar la cara con los guantes usados"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 16,
+      "module": "Bioseguridad e higiene de manos",
+      "role_focus": "common",
+      "prompt": "¿Qué se debe hacer con una aguja usada?",
+      "options": {
+        "A": "Reencapucharla con ambas manos",
+        "B": "Desecharla inmediatamente en contenedor rígido para cortopunzantes",
+        "C": "Dejarla en la bandeja",
+        "D": "Separar la aguja manualmente"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 17,
+      "module": "Bioseguridad e higiene de manos",
+      "role_focus": "common",
+      "prompt": "¿Qué significa aplicar precauciones estándar?",
+      "options": {
+        "A": "Aplicarlas solo a pacientes con diagnóstico infeccioso",
+        "B": "Aplicarlas en toda atención, según el riesgo de exposición",
+        "C": "Usarlas únicamente en urgencias",
+        "D": "Sustituirlas por aislamiento"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 18,
+      "module": "Bioseguridad e higiene de manos",
+      "role_focus": "common",
+      "prompt": "¿Qué acción reduce el riesgo al limpiar un derrame biológico?",
+      "options": {
+        "A": "Usar elementos de protección y seguir el procedimiento institucional",
+        "B": "Limpiarlo con las manos descubiertas",
+        "C": "Mezclar productos químicos",
+        "D": "Dejar que se seque"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 19,
+      "module": "Bioseguridad e higiene de manos",
+      "role_focus": "common",
+      "prompt": "¿Cómo debe manejarse la ropa contaminada?",
+      "options": {
+        "A": "Sacudirla para retirar residuos",
+        "B": "Manipularla lo mínimo posible y embolsarla según protocolo",
+        "C": "Llevarla pegada al uniforme",
+        "D": "Mezclarla con ropa limpia"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 20,
+      "module": "Bioseguridad e higiene de manos",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si falta un elemento de protección requerido?",
+      "options": {
+        "A": "Realizar la tarea de todas formas",
+        "B": "Detener la actividad no urgente y conseguir el elemento apropiado",
+        "C": "Reutilizar uno desechable",
+        "D": "Pedir al paciente que lo consiga"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 21,
+      "module": "Signos vitales y valoración",
+      "role_focus": "common",
+      "prompt": "Al encontrar una frecuencia respiratoria muy diferente de la habitual, ¿qué corresponde?",
+      "options": {
+        "A": "Registrar un valor estimado",
+        "B": "Repetir/validar la medición, valorar al paciente y comunicar según gravedad",
+        "C": "Esperar al siguiente 
+control",
+        "D": "Cambiar el dato para que coincida"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 22,
+      "module": "Signos vitales y valoración",
+      "role_focus": "common",
+      "prompt": "¿Qué dato debe acompañar el registro de un signo vital?",
+      "options": {
+        "A": "La hora y las condiciones relevantes de la medición",
+        "B": "Solo el valor",
+        "C": "Una interpretación no 
+sustentada",
+        "D": "El nombre de otro paciente"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 23,
+      "module": "Signos vitales y valoración",
+      "role_focus": "common",
+      "prompt": "Si un pulsioxímetro muestra una lectura inesperadamente baja, ¿qué se debe hacer primero?",
+      "options": {
+        "A": "Ignorarla si el paciente habla",
+        "B": "Comprobar señal, sensor 
+y condición clínica, y escalar según hallazgos",
+        "C": "Aumentar oxígeno sin indicación",
+        "D": "Registrar un valor normal"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 24,
+      "module": "Signos vitales y valoración",
+      "role_focus": "common",
+      "prompt": "¿Qué aspecto debe valorarse al tomar la presión arterial?",
+      "options": {
+        "A": "Tamaño adecuado del 
+manguito y posición correcta",
+        "B": "Medir siempre sobre la ropa",
+        "C": "Usar cualquier brazo sin considerar condiciones",
+        "D": "Hablar durante toda la medición"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 25,
+      "module": "Signos vitales y valoración",
+      "role_focus": "common",
+      "prompt": "¿Cuál es una señal que requiere valoración y comunicación oportuna?",
+      "options": {
+        "A": "Cambio agudo del estado de conciencia",
+        "B": "Preferencia por una comida",
+        "C": "Solicitud de una manta",
+        "D": "Deseo de dormir a la hora habitual"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 26,
+      "module": "Signos vitales y valoración",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante dolor referido por el paciente?",
+      "options": {
+        "A": "Desestimarlo si no hay lesión visible",
+        "B": "Valorar características, intensidad y respuesta a medidas indicadas",
+        "C": "Asignar una intensidad sin preguntar",
+        "D": "Esperar a que lo mencione de nuevo"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 27,
+      "module": "Signos vitales y valoración",
+      "role_focus": "common",
+      "prompt": "¿Qué práctica es correcta al registrar ingresos y 
+egresos?",
+      "options": {
+        "A": "Estimar cantidades sin indicarlo",
+        "B": "Registrar mediciones reales con unidades y periodo correspondiente",
+        "C": "Anotar solo al final de la semana",
+        "D": "Omitir pérdidas no medidas"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 28,
+      "module": "Signos vitales y valoración",
+      "role_focus": "common",
+      "prompt": "Al valorar edema, ¿qué información es útil registrar?",
+      "options": {
+        "A": "Localización y características observadas",
+        "B": "Solo que existe",
+        "C": "Una causa supuesta",
+        "D": "Nada si no duele"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 29,
+      "module": "Signos vitales y valoración",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si una medición parece incompatible 
+con el estado clínico?",
+      "options": {
+        "A": "Verificar técnica y equipo y repetir cuando sea seguro",
+        "B": "Modificar el resultado",
+        "C": "Eliminar el registro",
+        "D": "Esperar sin informar"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 30,
+      "module": "Signos vitales y valoración",
+      "role_focus": "common",
+      "prompt": "¿Cuál es el objetivo de comparar signos vitales con mediciones previas?",
+      "options": {
+        "A": "Identificar tendencias y cambios relevantes",
+        "B": "Evitar la valoración actual",
+        "C": "Sustituir la evaluación clínica",
+        "D": "Confirmar siempre que el paciente está estable"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 31,
+      "module": "Administración segura de medicamentos",
+      "role_focus": "common",
+      "prompt": "Antes de administrar un medicamento, ¿qué debe verificarse?",
+      "options": {
+        "A": "Identidad, medicamento, dosis, vía, horario y demás verificaciones institucionales",
+        "B": "Solo el color del empaque",
+        "C": "La indicación de un compañero sin revisar",
+        "D": "Únicamente el número de habitación"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 32,
+      "module": "Administración segura de medicamentos",
+      "role_focus": "common",
+      "prompt": "Si la orden médica 
+es ilegible o ambigua, ¿qué corresponde?",
+      "options": {
+        "A": "Interpretarla según experiencia",
+        "B": "Solicitar aclaración antes de administrar",
+        "C": "Elegir la dosis más baja",
+        "D": "Preguntar al paciente qué dosis usa"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 33,
+      "module": "Administración segura de medicamentos",
+      "role_focus": "common",
+      "prompt": "¿Qué se debe hacer 
+si el paciente informa una alergia que no aparece en el registro?",
+      "options": {
+        "A": "Ignorarla si el medicamento está formulado",
+        "B": "Detener la administración y verificar/documentar y comunicar la alerta",
+        "C": "Administrar una dosis de prueba",
+        "D": "Pedirle que firme una exoneración"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 34,
+      "module": "Administración segura de medicamentos",
+      "role_focus": "common",
+      "prompt": "¿Qué práctica es segura con medicamentos de alto riesgo?",
+      "options": {
+        "A": "Aplicar las verificaciones y barreras adicionales del protocolo",
+        "B": "Administrarlos sin interrupciones de verificación",
+        "C": "Prepararlos para varios pacientes juntos sin identificación",
+        "D": "Omitir doble chequeo cuando esté establecido"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 35,
+      "module": "Administración 
+segura de medicamentos",
+      "role_focus": "common",
+      "prompt": "Si una dosis se omite por una razón clínica o logística, ¿qué se debe hacer?",
+      "options": {
+        "A": "Ocultar la omisión",
+        "B": "Registrar el hecho y comunicarlo según el procedimiento",
+        "C": "Duplicar la siguiente dosis",
+        "D": "Marcarla como administrada"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 36,
+      "module": "Administración segura de medicamentos",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante una posible reacción adversa?",
+      "options": {
+        "A": "Continuar y observar al final del turno",
+        "B": "Valorar al paciente, actuar según gravedad y reportar de inmediato",
+        "C": "Eliminar el registro del medicamento",
+        "D": "Administrar otro fármaco por cuenta propia"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 37,
+      "module": "Administración segura de medicamentos",
+      "role_focus": "common",
+      "prompt": "¿Por qué no se deben compartir medicamentos preparados entre pacientes?",
+      "options": {
+        "A": "Porque se pierde trazabilidad y aumenta el riesgo de error/contaminación",
+        "B": "Porque ocupa más espacio",
+        "C": "Porque cambia siempre el color",
+        "D": "No existe ninguna razón"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 38,
+      "module": "Administración segura de medicamentos",
+      "role_focus": "common",
+      "prompt": "¿Qué se debe verificar antes de administrar un medicamento por sonda?",
+      "options": {
+        "A": "Compatibilidad de la formulación y vía según indicación/protocolo",
+        "B": "Triturar todos los medicamentos",
+        "C": "Mezclar todos los fármacos en una sola preparación",
+        "D": "Administrar sin comprobar posición según 
+protocolo"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 39,
+      "module": "Administración segura de medicamentos",
+      "role_focus": "common",
+      "prompt": "Si el paciente rechaza un medicamento, ¿qué corresponde?",
+      "options": {
+        "A": "Forzarlo",
+        "B": "Explorar el motivo, informar al profesional responsable y documentar",
+        "C": "Ocultar la dosis",
+        "D": "Dejar el medicamento al 
+lado sin registro"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 40,
+      "module": "Administración segura de medicamentos",
+      "role_focus": "common",
+      "prompt": "¿Cuál es la conducta correcta con un medicamento vencido?",
+      "options": {
+        "A": "Usarlo si el empaque está intacto",
+        "B": "No administrarlo y gestionar su retiro según protocolo",
+        "C": "Cambiar la fecha",
+        "D": "Reservarlo para urgencias"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 41,
+      "module": "Prevención y control de infecciones",
+      "role_focus": "common",
+      "prompt": "¿Qué medida ayuda a prevenir infecciones asociadas a dispositivos?",
+      "options": {
+        "A": "Mantener el dispositivo sin reevaluarlo",
+        "B": "Revisar necesidad, cuidado y retiro oportuno según indicación",
+        "C": "Manipular conexiones sin higiene",
+        "D": "Cambiarlo solo cuando se dañe"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 42,
+      "module": "Prevención y control de infecciones",
+      "role_focus": "common",
+      "prompt": "¿Qué se debe hacer antes de manipular un acceso vascular?",
+      "options": {
+        "A": "Higiene de manos y antisepsia conforme al protocolo",
+        "B": "Tocar el conector para 
+comprobarlo",
+        "C": "Limpiar con agua solamente",
+        "D": "Usar guantes como sustituto de higiene"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 43,
+      "module": "Prevención y control de infecciones",
+      "role_focus": "common",
+      "prompt": "¿Qué conducta es adecuada ante sospecha de infección transmisible?",
+      "options": {
+        "A": "Aplicar precauciones indicadas y notificar según 
+protocolo",
+        "B": "Esperar confirmación para toda medida",
+        "C": "Trasladar sin informar",
+        "D": "Compartir equipo sin limpieza"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 44,
+      "module": "Prevención y control de infecciones",
+      "role_focus": "common",
+      "prompt": "¿Cómo se debe manejar un equipo reutilizable entre pacientes?",
+      "options": {
+        "A": "Limpiarlo/desinfectarlo 
+según clasificación y protocolo",
+        "B": "Pasarlo directamente al siguiente paciente",
+        "C": "Limpiarlo solo si se ve sucio",
+        "D": "Usar alcohol en cualquier material sin verificar compatibilidad"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 45,
+      "module": "Prevención y control de infecciones",
+      "role_focus": "common",
+      "prompt": "¿Qué acción favorece el uso racional de antibióticos?",
+      "options": {
+        "A": "Solicitar antibióticos para todo cuadro febril",
+        "B": "Administrarlos solo con orden válida y cumplir indicaciones prescritas",
+        "C": "Suspenderlos cuando el paciente se sienta mejor sin consultar",
+        "D": "Compartir sobrantes"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 46,
+      "module": "Prevención y control de infecciones",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si se rompe la técnica aséptica 
+durante un procedimiento?",
+      "options": {
+        "A": "Continuar para no retrasarse",
+        "B": "Detenerse, corregir la contaminación y reiniciar con material adecuado",
+        "C": "Cubrir el área contaminada",
+        "D": "No informar"
+      },
+      "correct": "B"
+    },
+    {
+      "id": 47,
+      "module": "Prevención y control de infecciones",
+      "role_focus": "common",
+      "prompt": "¿Cuál es una práctica 
+correcta para el cuidado de heridas?",
+      "options": {
+        "A": "Valorar y realizar curación con técnica y materiales indicados",
+        "B": "Aplicar cualquier sustancia disponible",
+        "C": "Mantener siempre el mismo apósito",
+        "D": "Manipular la herida sin higiene"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 48,
+      "module": "Prevención y control de infecciones",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse con residuos biosanitarios?",
+      "options": {
+        "A": "Segregar en el recipiente definido por la norma y el protocolo institucional",
+        "B": "Mezclarlos con residuos ordinarios",
+        "C": "Guardarlos en el bolsillo",
+        "D": "Compactarlos manualmente"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 49,
+      "module": "Prevención y control de infecciones",
+      "role_focus": "common",
+      "prompt": "¿Qué es importante al tomar una muestra para cultivo?",
+      "options": {
+        "A": "Obtenerla con técnica indicada y antes de antimicrobianos cuando la orden/protocolo así lo establece",
+        "B": "Tomarla de cualquier recipiente",
+        "C": "Dejarla sin rotular",
+        "D": "Transportarla sin condiciones definidas"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 50,
+      "module": "Prevención y control de infecciones",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si se identifica un brote o aumento inusual de casos?",
+      "options": {
+        "A": "Notificar oportunamente por los canales institucionales",
+        "B": "Esperar al cierre mensual",
+        "C": "Publicar datos identificables en redes",
+        "D": "No documentarlo"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 51,
+      "module": "Movilización, piel y cuidado básico",
+      "role_focus": "common",
+      "prompt": "¿Qué medida ayuda a prevenir lesiones por presión en personas con movilidad reducida?",
+      "options": {
+        "A": "Valoración del riesgo, cambios posturales individualizados y cuidado de piel",
+        "B": "Masajear con fuerza prominencias óseas",
+        "C": "Mantener humedad constante",
+        "D": "Usar dispositivos improvisados"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 52,
+      "module": "Movilización, piel y cuidado básico",
+      "role_focus": "common",
+      "prompt": "Al movilizar a una persona dependiente, ¿qué debe hacerse?",
+      "options": {
+        "A": "Valorar capacidad, explicar y usar ayudas/técnica segura",
+        "B": "Levantarla tirando de los brazos",
+        "C": "Girar el tronco mientras se carga peso",
+        "D": "Ignorar el dolor"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 53,
+      "module": "Movilización, piel y cuidado básico",
+      "role_focus": "common",
+      "prompt": "¿Qué hallazgo en la piel requiere comunicar y documentar?",
+      "options": {
+        "A": "Enrojecimiento persistente o lesión nueva",
+        "B": "Piel íntegra sin cambios",
+        "C": "Coloración habitual",
+        "D": "Piel hidratada"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 54,
+      "module": "Movilización, piel y cuidado básico",
+      "role_focus": "common",
+      "prompt": "¿Qué práctica es adecuada para prevenir caídas durante la marcha?",
+      "options": {
+        "A": "Calzado seguro y ayuda acorde con la valoración",
+        "B": "Caminar sobre piso mojado",
+        "C": "Retirar caminador para estimular independencia",
+        "D": "Apurar al paciente"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 55,
+      "module": "Movilización, piel y cuidado básico",
+      "role_focus": "common",
+      "prompt": "¿Qué debe considerarse al realizar higiene de una persona dependiente?",
+      "options": {
+        "A": "Privacidad, consentimiento, seguridad y preferencias",
+        "B": "Hacerlo sin explicar",
+        "C": "Dejarla expuesta",
+        "D": "Usar agua muy caliente sin comprobar"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 56,
+      "module": "Movilización, piel y cuidado básico",
+      "role_focus": "common",
+      "prompt": "¿Cómo debe manejarse una persona con riesgo de aspiración durante la alimentación?",
+      "options": {
+        "A": "Seguir la valoración y recomendaciones de deglución y posición",
+        "B": "Alimentarla acostada",
+        "C": "Dar líquidos rápidamente",
+        "D": "Ignorar tos durante la ingesta"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 57,
+      "module": "Movilización, piel y cuidado básico",
+      "role_focus": "common",
+      "prompt": "¿Qué hacer si aparece dolor durante una movilización?",
+      "options": {
+        "A": "Detener o adaptar la maniobra, valorar y comunicar",
+        "B": "Continuar con mayor fuerza",
+        "C": "No registrar",
+        "D": "Pedir que no se queje"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 58,
+      "module": "Movilización, piel y cuidado básico",
+      "role_focus": "common",
+      "prompt": "¿Qué objetivo tiene mantener la piel limpia y seca?",
+      "options": {
+        "A": "Disminuir maceración y riesgo de lesión",
+        "B": "Eliminar la necesidad de cambios posturales",
+        "C": "Sustituir la valoración",
+        "D": "Evitar toda hidratación"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 59,
+      "module": "Movilización, piel y cuidado básico",
+      "role_focus": "common",
+      "prompt": "¿Qué es correcto al usar una silla de ruedas para traslado?",
+      "options": {
+        "A": "Verificar frenos, apoyapiés y seguridad antes del movimiento",
+        "B": "Dejar apoyapiés en el camino",
+        "C": "Trasladar sin explicar",
+        "D": "No asegurar postura"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 60,
+      "module": "Movilización, piel y 
+cuidado básico",
+      "role_focus": "common",
+      "prompt": "¿Qué se debe hacer ante una lesión cutánea nueva?",
+      "options": {
+        "A": "Describir hallazgos, proteger la zona y comunicar según protocolo",
+        "B": "Aplicar tratamiento no indicado",
+        "C": "Cubrir sin valorar",
+        "D": "Esperar varios días"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 61,
+      "module": "Urgencias y respuesta inicial",
+      "role_focus": "common",
+      "prompt": "Ante una persona que no responde y no respira normalmente, ¿qué acción inicial corresponde?",
+      "options": {
+        "A": "Activar el sistema de respuesta a emergencias e iniciar soporte vital según entrenamiento/protocolo",
+        "B": "Dar agua",
+        "C": "Esperar al médico sin alertar",
+        "D": "Sentarla"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 62,
+      "module": "Urgencias y respuesta inicial",
+      "role_focus": "common",
+      "prompt": "Si una persona presenta dificultad respiratoria aguda, ¿qué es prioritario?",
+      "options": {
+        "A": "Solicitar ayuda urgente, valorar ABC y seguir protocolo",
+        "B": "Dejarla sola",
+        "C": "Ofrecer alimentos",
+        "D": "Esperar al siguiente control"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 63,
+      "module": "Urgencias y 
+respuesta inicial",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante signos de accidente cerebrovascular de inicio súbito?",
+      "options": {
+        "A": "Activar ruta de urgencias y registrar hora de inicio/última vez bien",
+        "B": "Esperar a que mejore",
+        "C": "Dar alimentos",
+        "D": "Permitir que conduzca"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 64,
+      "module": "Urgencias y respuesta inicial",
+      "role_focus": "common",
+      "prompt": "Ante dolor torácico súbito con sudoración y malestar, ¿qué corresponde?",
+      "options": {
+        "A": "Activar valoración urgente y monitorización según recursos/protocolo",
+        "B": "Indicar que camine",
+        "C": "Esperar una hora",
+        "D": "Dar medicación propia del paciente sin verificar"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 65,
+      "module": "Urgencias y respuesta inicial",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante una convulsión activa?",
+      "options": {
+        "A": "Proteger de lesiones, no sujetar ni introducir objetos en la boca y pedir ayuda",
+        "B": "Introducir una cuchara en la boca",
+        "C": "Restringir con fuerza",
+        "D": "Dar líquidos"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 66,
+      "module": "Urgencias y respuesta inicial",
+      "role_focus": "common",
+      "prompt": "¿Qué dato es esencial documentar ante una urgencia?",
+      "options": {
+        "A": "Hora, hallazgos, intervenciones y respuesta observada",
+        "B": "Opiniones personales",
+        "C": "Solo el nombre del acompañante",
+        "D": "Un diagnóstico no confirmado"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 67,
+      "module": "Urgencias y respuesta inicial",
+      "role_focus": "common",
+      "prompt": "Si una persona presenta signos de hipoglucemia y está inconsciente, ¿qué se debe evitar?",
+      "options": {
+        "A": "Administrar alimentos o líquidos por boca",
+        "B": "Activar ayuda urgente",
+        "C": "Proteger vía aérea",
+        "D": "Seguir protocolo de emergencia"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 68,
+      "module": "Urgencias y respuesta inicial",
+      "role_focus": "common",
+      "prompt": "Ante una hemorragia externa importante, ¿qué medida inicial suele ser apropiada mientras llega ayuda?",
+      "options": {
+        "A": "Aplicar presión directa si es seguro y seguir protocolo",
+        "B": "Retirar repetidamente los apósitos empapados",
+        "C": "Limpiar profundamente la herida",
+        "D": "Dejar que continúe"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 69,
+      "module": "Urgencias y respuesta inicial",
+      "role_focus": "common",
+      "prompt": "¿Qué se debe hacer ante sospecha de anafilaxia?",
+      "options": {
+        "A": "Activar respuesta de emergencia inmediatamente y seguir protocolo institucional",
+        "B": "Observar sin intervenir",
+        "C": "Dar alimentos",
+        "D": "Esperar a que aparezca fiebre"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 70,
+      "module": "Urgencias y respuesta inicial",
+      "role_focus": "common",
+      "prompt": "¿Qué conducta es adecuada después de estabilizar una emergencia?",
+      "options": {
+        "A": "Documentar cronología, acciones y respuesta y participar en el relevo",
+        "B": "Borrar anotaciones previas",
+        "C": "No informar al equipo",
+        "D": "Retirar equipos sin indicación"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 71,
+      "module": "Comunicación, ética y derechos",
+      "role_focus": "common",
+      "prompt": "¿Qué principio exige proteger la información clínica del paciente?",
+      "options": {
+        "A": "Confidencialidad",
+        "B": "Competencia",
+        "C": "Publicidad",
+        "D": "Conveniencia"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 72,
+      "module": "Comunicación, ética y derechos",
+      "role_focus": "common",
+      "prompt": "Antes de una actividad de cuidado, ¿qué 
+debe hacerse para respetar la autonomía?",
+      "options": {
+        "A": "Explicar y solicitar consentimiento según el procedimiento y el marco institucional",
+        "B": "Asumir que el silencio es aceptación",
+        "C": "Informar solo al acompañante",
+        "D": "Proceder aunque la persona se oponga"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 73,
+      "module": "Comunicación, ética 
+y derechos",
+      "role_focus": "common",
+      "prompt": "¿Qué hacer si un familiar solicita información clínica sin autorización del paciente?",
+      "options": {
+        "A": "Verificar autorización y seguir las reglas de confidencialidad",
+        "B": "Entregar toda la historia",
+        "C": "Enviar fotos por mensajería personal",
+        "D": "Comentar en sala de espera"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 74,
+      "module": "Comunicación, ética y derechos",
+      "role_focus": "common",
+      "prompt": "¿Cuál es una comunicación terapéutica adecuada?",
+      "options": {
+        "A": "Escuchar activamente y usar lenguaje respetuoso y comprensible",
+        "B": "Interrumpir y juzgar",
+        "C": "Usar términos técnicos sin explicar",
+        "D": "Prometer resultados"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 75,
+      "module": "Comunicación, ética y derechos",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si se observa una posible vulneración de derechos?",
+      "options": {
+        "A": "Proteger a la persona y activar canales institucionales de reporte",
+        "B": "Ignorarla",
+        "C": "Publicar el caso",
+        "D": "Confrontar sin evaluar seguridad"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 76,
+      "module": "Comunicación, ética y derechos",
+      "role_focus": "common",
+      "prompt": "¿Cómo debe registrarse una nota de enfermería?",
+      "options": {
+        "A": "De forma objetiva, oportuna, legible y verificable",
+        "B": "Con opiniones y suposiciones",
+        "C": "Con datos de memoria varios días después",
+        "D": "Compartiendo claves de acceso"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 77,
+      "module": "Comunicación, ética y derechos",
+      "role_focus": "common",
+      "prompt": "¿Qué conducta es correcta ante un error propio?",
+      "options": {
+        "A": "Priorizar la seguridad del paciente, informar y reportar según protocolo",
+        "B": "Ocultarlo",
+        "C": "Modificar registros para disimularlo",
+        "D": "Culpar a otro sin verificar"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 78,
+      "module": "Comunicación, ética y derechos",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si una persona no comprende una explicación?",
+      "options": {
+        "A": "Adaptar el lenguaje y comprobar comprensión",
+        "B": "Repetir más rápido",
+        "C": "Culparla",
+        "D": "Omitir la explicación"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 79,
+      "module": "Comunicación, ética 
+y derechos",
+      "role_focus": "common",
+      "prompt": "¿Qué principio guía el trato sin discriminación?",
+      "options": {
+        "A": "Respeto a la dignidad y atención equitativa",
+        "B": "Atender según capacidad de pago",
+        "C": "Priorizar por afinidad personal",
+        "D": "Negar atención por origen"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 80,
+      "module": "Comunicación, ética 
+y derechos",
+      "role_focus": "common",
+      "prompt": "¿Qué es apropiado al usar fotografías clínicas?",
+      "options": {
+        "A": "Seguir autorización, finalidad asistencial y política institucional",
+        "B": "Usar teléfono personal y compartirlas libremente",
+        "C": "Publicarlas sin identificar al paciente",
+        "D": "Enviar por redes sociales"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 81,
+      "module": "Documentación y 
+continuidad",
+      "role_focus": "common",
+      "prompt": "¿Cuándo debe realizarse el registro de una intervención?",
+      "options": {
+        "A": "Tan pronto como sea posible después de realizarla, según política",
+        "B": "Antes de ejecutarla como si ya hubiera ocurrido",
+        "C": "Al final del mes",
+        "D": "Solo si hubo complicaciones"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 82,
+      "module": "Documentación y continuidad",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si se comete un error en un registro?",
+      "options": {
+        "A": "Corregirlo según política, conservando trazabilidad",
+        "B": "Borrarlo sin dejar rastro",
+        "C": "Pedir a otra persona que use sus credenciales",
+        "D": "Ignorarlo"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 83,
+      "module": "Documentación y continuidad",
+      "role_focus": "common",
+      "prompt": "¿Qué información es relevante en el relevo?",
+      "options": {
+        "A": "Cambios clínicos, riesgos, dispositivos, pendientes y respuesta a intervenciones",
+        "B": "Rumores personales",
+        "C": "Solo tareas administrativas",
+        "D": "Información no verificada"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 84,
+      "module": "Documentación y continuidad",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si una orden verbal se recibe en una situación permitida por protocolo?",
+      "options": {
+        "A": "Confirmarla mediante repetición/lectura de retorno y documentarla según norma",
+        "B": "Ejecutarla sin confirmar",
+        "C": "Transmitirla a terceros sin registro",
+        "D": "Cambiarla para simplificar"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 85,
+      "module": "Documentación y continuidad",
+      "role_focus": "common",
+      "prompt": "¿Qué caracteriza una entrega estructurada de información?",
+      "options": {
+        "A": "Organiza datos relevantes y reduce omisiones",
+        "B": "Elimina la necesidad de preguntar",
+        "C": "Sustituye la historia clínica",
+        "D": "Incluye información irrelevante"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 86,
+      "module": "Documentación y continuidad",
+      "role_focus": "common",
+      "prompt": "¿Qué hacer si falta información importante en la historia clínica?",
+      "options": {
+        "A": "Buscar la fuente autorizada y aclarar antes de actuar cuando sea necesario",
+        "B": "Inventar el dato",
+        "C": "Copiarlo de otro paciente",
+        "D": "Dejarlo como confirmado"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 87,
+      "module": "Documentación y continuidad",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse con las credenciales de acceso al sistema?",
+      "options": {
+        "A": "Mantenerlas personales y confidenciales",
+        "B": "Compartirlas con el turno",
+        "C": "Escribirlas en una hoja visible",
+        "D": "Usar la cuenta de un compañero"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 88,
+      "module": "Documentación y continuidad",
+      "role_focus": "common",
+      "prompt": "¿Qué dato ayuda a asegurar trazabilidad de una intervención?",
+      "options": {
+        "A": "Identificación del responsable, fecha/hora y descripción precisa",
+        "B": "Solo iniciales ambiguas",
+        "C": "Un comentario informal",
+        "D": "El número de cama"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 89,
+      "module": "Documentación y continuidad",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante discrepancia entre indicación y registro?",
+      "options": {
+        "A": "Aclarar con el responsable antes de proceder",
+        "B": "Elegir la versión más conveniente",
+        "C": "Ignorarla",
+        "D": "Cambiar el registro"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 90,
+      "module": "Documentación y continuidad",
+      "role_focus": "common",
+      "prompt": "¿Por qué es importante documentar la respuesta del paciente?",
+      "options": {
+        "A": "Permite evaluar evolución y continuidad del cuidado",
+        "B": "Solo aumenta el texto",
+        "C": "Reemplaza el seguimiento",
+        "D": "No tiene utilidad"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 91,
+      "module": "Salud materna y neonatal: reconocimiento y escalamiento",
+      "role_focus": "common",
+      "prompt": "En una gestante, ¿qué hallazgo debe comunicarse de forma urgente?",
+      "options": {
+        "A": "Sangrado vaginal abundante o dolor intenso",
+        "B": "Náusea leve ocasional",
+        "C": "Apetito aumentado",
+        "D": "Sueño habitual"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 92,
+      "module": "Salud materna 
+y neonatal: reconocimiento y escalamiento",
+      "role_focus": "common",
+      "prompt": "En el puerperio, ¿qué signo requiere valoración inmediata?",
+      "options": {
+        "A": "Sangrado abundante, mareo o deterioro general",
+        "B": "Cansancio leve esperado",
+        "C": "Hambre",
+        "D": "Sed después de lactar"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 93,
+      "module": "Salud materna y neonatal: reconocimiento y 
+escalamiento",
+      "role_focus": "common",
+      "prompt": "¿Qué conducta es adecuada ante un recién nacido con dificultad respiratoria?",
+      "options": {
+        "A": "Solicitar atención inmediata y mantener vigilancia según protocolo neonatal",
+        "B": "Esperar al siguiente control",
+        "C": "Ofrecer agua",
+        "D": "Dejarlo sin supervisión"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 94,
+      "module": "Salud materna 
+y neonatal: reconocimiento y escalamiento",
+      "role_focus": "common",
+      "prompt": "¿Qué medida favorece la identificación segura del recién nacido?",
+      "options": {
+        "A": "Usar los mecanismos institucionales de identificación y verificación con la madre/cuidador",
+        "B": "Confiar en la ubicación de la cuna",
+        "C": "Reconocerlo por apariencia",
+        "D": "Retirar identificadores"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 95,
+      "module": "Salud materna y neonatal: reconocimiento y escalamiento",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si una madre refiere dificultad para amamantar?",
+      "options": {
+        "A": "Escuchar, valorar y facilitar apoyo competente en lactancia",
+        "B": "Culparla",
+        "C": "Indicar suspender sin valoración",
+        "D": "Ignorar dolor o lesiones"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 96,
+      "module": "Salud materna y neonatal: reconocimiento y escalamiento",
+      "role_focus": "common",
+      "prompt": "¿Qué hallazgo neonatal exige informar sin demora?",
+      "options": {
+        "A": "Letargo marcado, mala respuesta o dificultad para alimentarse",
+        "B": "Llanto vigoroso",
+        "C": "Sueño con despertar habitual",
+        "D": "Estornudo aislado"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 97,
+      "module": "Salud materna y neonatal: reconocimiento y escalamiento",
+      "role_focus": "common",
+      "prompt": "¿Qué práctica reduce riesgos durante el sueño del lactante?",
+      "options": {
+        "A": "Seguir recomendaciones vigentes de sueño seguro y protocolo institucional",
+        "B": "Usar almohadas sueltas",
+        "C": "Dormir boca abajo sin indicación",
+        "D": "Compartir superficie de 
+sueño con objetos blandos"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 98,
+      "module": "Salud materna y neonatal: reconocimiento y escalamiento",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante sospecha de preeclampsia por síntomas de alarma?",
+      "options": {
+        "A": "Activar valoración clínica oportuna y seguir ruta materna",
+        "B": "Esperar a la próxima cita",
+        "C": "Recomendar automedicación",
+        "D": "Restar importancia"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 99,
+      "module": "Salud materna y neonatal: reconocimiento y escalamiento",
+      "role_focus": "common",
+      "prompt": "¿Qué es esencial en el cuidado del cordón umbilical?",
+      "options": {
+        "A": "Higiene y cuidado según recomendaciones institucionales, vigilando signos de infección",
+        "B": "Aplicar sustancias caseras",
+        "C": "Cubrirlo 
+herméticamente",
+        "D": "Manipularlo constantemente"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 100,
+      "module": "Salud materna y neonatal: reconocimiento y escalamiento",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante temperatura anormal en un recién nacido?",
+      "options": {
+        "A": "Verificar medición, valorar el estado general y escalar según protocolo",
+        "B": "Ignorarla",
+        "C": "Aplicar baños fríos",
+        "D": "Administrar medicamentos por cuenta propia"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 101,
+      "module": "Pediatría y cuidado familiar",
+      "role_focus": "common",
+      "prompt": "¿Qué herramienta ayuda a calcular una dosis pediátrica cuando está prescrita por peso?",
+      "options": {
+        "A": "Peso actual verificado y cálculo independiente conforme a 
+protocolo",
+        "B": "Edad estimada solamente",
+        "C": "Peso de un familiar",
+        "D": "Tamaño de la ropa"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 102,
+      "module": "Pediatría y cuidado familiar",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si el peso registrado parece desactualizado para una dosis?",
+      "options": {
+        "A": "Obtener peso actual cuando sea seguro y aclarar la 
+orden",
+        "B": "Usar el peso antiguo sin verificar",
+        "C": "Aumentar la dosis",
+        "D": "Pedir al cuidador que estime"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 103,
+      "module": "Pediatría y cuidado familiar",
+      "role_focus": "common",
+      "prompt": "¿Qué signo en un niño con dificultad respiratoria requiere escalamiento urgente?",
+      "options": {
+        "A": "Tiraje marcado, cianosis o 
+agotamiento",
+        "B": "Rinorrea leve aislada",
+        "C": "Estornudo ocasional",
+        "D": "Apetito conservado"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 104,
+      "module": "Pediatría y cuidado familiar",
+      "role_focus": "common",
+      "prompt": "¿Qué conducta ayuda a reducir ansiedad en un niño hospitalizado?",
+      "options": {
+        "A": "Explicar de forma acorde a su edad e incluir al cuidador cuando corresponda",
+        "B": "Engañarlo sobre cada procedimiento",
+        "C": "Ignorar sus preguntas",
+        "D": "Separarlo siempre del cuidador"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 105,
+      "module": "Pediatría y cuidado familiar",
+      "role_focus": "common",
+      "prompt": "¿Qué se debe hacer ante sospecha de deshidratación en un niño?",
+      "options": {
+        "A": "Valorar signos, registrar ingesta/eliminación y comunicar 
+según gravedad",
+        "B": "Dar cualquier bebida sin valoración",
+        "C": "Esperar varios días",
+        "D": "Restringir líquidos sin indicación"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 106,
+      "module": "Pediatría y cuidado familiar",
+      "role_focus": "common",
+      "prompt": "¿Qué medida es importante al administrar medicamentos líquidos a niños?",
+      "options": {
+        "A": "Usar dispositivo de 
+medición apropiado y verificar dosis prescrita",
+        "B": "Usar cucharas domésticas",
+        "C": "Calcular a ojo",
+        "D": "Mezclar en un biberón completo sin asegurar ingesta"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 107,
+      "module": "Pediatría y cuidado familiar",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si el cuidador informa una reacción previa a un medicamento?",
+      "options": {
+        "A": "Verificar y comunicar antes de administrar",
+        "B": "Ignorar porque no está en la historia",
+        "C": "Administrar dosis doble",
+        "D": "Pedir que lo pruebe"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 108,
+      "module": "Pediatría y cuidado familiar",
+      "role_focus": "common",
+      "prompt": "¿Qué acción es adecuada ante sospecha de maltrato infantil?",
+      "options": {
+        "A": "Priorizar seguridad y 
+activar ruta institucional/legal correspondiente",
+        "B": "Investigar interrogando repetidamente al niño",
+        "C": "Prometer secreto absoluto",
+        "D": "Confrontar al presunto agresor sin plan"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 109,
+      "module": "Pediatría y cuidado familiar",
+      "role_focus": "common",
+      "prompt": "¿Qué debe verificarse antes de una inmunización?",
+      "options": {
+        "A": "Identidad, esquema/indicación, biológico, lote, vencimiento y condiciones requeridas",
+        "B": "Solo el color del vial",
+        "C": "Únicamente la edad aparente",
+        "D": "Nada si hay fila"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 110,
+      "module": "Pediatría y cuidado familiar",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante una posible reacción grave 
+posterior a vacunación?",
+      "options": {
+        "A": "Activar atención urgente y notificar según protocolo de vigilancia",
+        "B": "Esperar sin documentar",
+        "C": "Recomendar otra dosis inmediata",
+        "D": "Ocultar el evento"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 111,
+      "module": "Salud mental y trato humanizado",
+      "role_focus": "common",
+      "prompt": "Ante una persona con agitación, ¿qué estrategia 
+inicial suele ser más segura?",
+      "options": {
+        "A": "Comunicación calmada, espacio seguro y pedir apoyo según protocolo",
+        "B": "Acercarse de forma amenazante",
+        "C": "Discutir y elevar la voz",
+        "D": "Bloquear toda salida sin valorar riesgo"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 112,
+      "module": "Salud mental y trato humanizado",
+      "role_focus": "common",
+      "prompt": "Si una persona 
+expresa ideas de hacerse daño, ¿qué corresponde?",
+      "options": {
+        "A": "Tomarlo en serio, no dejarla sin apoyo y activar evaluación urgente según protocolo",
+        "B": "Prometer guardar el secreto",
+        "C": "Minimizarlo",
+        "D": "Dejarla sola"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 113,
+      "module": "Salud mental y trato humanizado",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante una posible reacción adversa a un psicofármaco?",
+      "options": {
+        "A": "Valorar, documentar y comunicar al equipo responsable",
+        "B": "Suspender por cuenta propia toda medicación",
+        "C": "Ignorar cambios conductuales",
+        "D": "Compartir el medicamento"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 114,
+      "module": "Salud mental y trato humanizado",
+      "role_focus": "common",
+      "prompt": "¿Qué enfoque favorece la atención de una persona con crisis emocional?",
+      "options": {
+        "A": "Escucha sin juicio, respeto y valoración de seguridad",
+        "B": "Regañarla",
+        "C": "Invalidar emociones",
+        "D": "Forzar a hablar"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 115,
+      "module": "Salud mental y trato humanizado",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse 
+si una persona manifiesta desorientación súbita?",
+      "options": {
+        "A": "Valorar el cambio agudo y comunicarlo oportunamente",
+        "B": "Asumir que es su comportamiento habitual",
+        "C": "Restringirla sin valoración",
+        "D": "Ignorarla"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 116,
+      "module": "Salud mental y trato humanizado",
+      "role_focus": "common",
+      "prompt": "¿Qué conducta 
+respeta la dignidad durante el cuidado de salud mental?",
+      "options": {
+        "A": "Explicar acciones y preservar privacidad y participación",
+        "B": "Hablar de la persona como si no estuviera presente",
+        "C": "Usar apodos despectivos",
+        "D": "Compartir su diagnóstico en público"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 117,
+      "module": "Salud mental y trato humanizado",
+      "role_focus": "common",
+      "prompt": "¿Qué se debe hacer ante riesgo de violencia inminente?",
+      "options": {
+        "A": "Priorizar seguridad y activar equipo/protocolo institucional",
+        "B": "Intentar controlar físicamente sin entrenamiento",
+        "C": "Dejar sola a la persona en riesgo",
+        "D": "Grabar y compartir"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 118,
+      "module": "Salud mental y trato humanizado",
+      "role_focus": "common",
+      "prompt": "¿Qué es importante al apoyar la adherencia terapéutica?",
+      "options": {
+        "A": "Explorar barreras y comunicar necesidades sin juzgar",
+        "B": "Culpar al paciente",
+        "C": "Cambiar dosis sin orden",
+        "D": "Ocultar efectos adversos"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 119,
+      "module": "Salud mental y trato humanizado",
+      "role_focus": "common",
+      "prompt": "¿Qué hacer si el 
+paciente rechaza participar en una actividad?",
+      "options": {
+        "A": "Explorar razones, respetar autonomía y comunicar según el caso",
+        "B": "Obligarlo siempre",
+        "C": "Castigarlo",
+        "D": "Registrar que participó"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 120,
+      "module": "Salud mental y trato humanizado",
+      "role_focus": "common",
+      "prompt": "¿Qué información debe compartirse en un relevo de 
+salud mental?",
+      "options": {
+        "A": "Cambios observables, riesgos, intervenciones y respuesta",
+        "B": "Etiquetas estigmatizantes",
+        "C": "Rumores",
+        "D": "Datos ajenos al cuidado"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 121,
+      "module": "Nutrición, eliminación y balance",
+      "role_focus": "common",
+      "prompt": "¿Qué debe verificarse antes de iniciar 
+alimentación enteral?",
+      "options": {
+        "A": "Orden, identificación, fórmula, vía y comprobaciones de seguridad establecidas",
+        "B": "Solo temperatura de la fórmula",
+        "C": "Que el paciente tenga hambre",
+        "D": "Nada si la bomba funciona"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 122,
+      "module": "Nutrición, eliminación y balance",
+      "role_focus": "common",
+      "prompt": "¿Qué hacer si una persona presenta tos o atragantamiento durante la alimentación?",
+      "options": {
+        "A": "Detener la ingesta, valorar seguridad y solicitar evaluación según protocolo",
+        "B": "Continuar más despacio sin valorar",
+        "C": "Dar más líquido",
+        "D": "Acostarla completamente"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 123,
+      "module": "Nutrición, eliminación y balance",
+      "role_focus": "common",
+      "prompt": "¿Qué dato es importante en el balance hídrico?",
+      "options": {
+        "A": "Ingresos y egresos medidos con periodo definido",
+        "B": "Solo agua bebida",
+        "C": "Solo diuresis nocturna",
+        "D": "Estimaciones sin identificar"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 124,
+      "module": "Nutrición, eliminación y balance",
+      "role_focus": "common",
+      "prompt": "¿Qué se debe hacer 
+ante disminución marcada de diuresis?",
+      "options": {
+        "A": "Verificar medición, valorar condición y comunicar oportunamente",
+        "B": "Ignorarla",
+        "C": "Restringir líquidos por cuenta propia",
+        "D": "Eliminar el registro"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 125,
+      "module": "Nutrición, eliminación y balance",
+      "role_focus": "common",
+      "prompt": "¿Qué práctica es 
+correcta para una muestra de orina?",
+      "options": {
+        "A": "Usar recipiente apropiado, técnica indicada y rotulación correcta",
+        "B": "Tomarla de un recipiente no estéril sin indicación",
+        "C": "Dejarla sin identificar",
+        "D": "Mezclar muestras"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 126,
+      "module": "Nutrición, eliminación y balance",
+      "role_focus": "common",
+      "prompt": "¿Qué ayuda a 
+prevenir estreñimiento en una persona estable, según su plan de cuidado?",
+      "options": {
+        "A": "Movilidad, hidratación y alimentación apropiadas según indicación",
+        "B": "Reposo absoluto rutinario",
+        "C": "Retener deseo de evacuar",
+        "D": "Laxantes sin orden"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 127,
+      "module": "Nutrición, eliminación y balance",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante diarrea persistente en una persona vulnerable?",
+      "options": {
+        "A": "Valorar hidratación, registrar características y comunicar según gravedad",
+        "B": "Ignorarla",
+        "C": "Suspender toda alimentación sin indicación",
+        "D": "Administrar antibióticos por cuenta propia"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 128,
+      "module": "Nutrición, 
+eliminación y balance",
+      "role_focus": "common",
+      "prompt": "¿Qué debe verificarse al cuidar un catéter urinario?",
+      "options": {
+        "A": "Indicación vigente, sistema cerrado, flujo y cuidados según protocolo",
+        "B": "Desconectarlo para vaciarlo",
+        "C": "Colocar bolsa sobre la cama",
+        "D": "Manipularlo sin higiene"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 129,
+      "module": "Nutrición, eliminación y balance",
+      "role_focus": "common",
+      "prompt": "¿Qué práctica reduce contaminación al recoger una muestra fecal?",
+      "options": {
+        "A": "Usar recipiente adecuado y evitar contacto con orina/agua del sanitario",
+        "B": "Mezclarla con desinfectante",
+        "C": "Dejarla abierta",
+        "D": "Usar cualquier bolsa"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 130,
+      "module": "Nutrición, eliminación y balance",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse si una persona presenta vómito repetido?",
+      "options": {
+        "A": "Valorar estado, riesgo de aspiración e hidratación y comunicar según gravedad",
+        "B": "Ofrecer comida abundante",
+        "C": "Acostarla boca arriba sin vigilancia",
+        "D": "Ignorar el volumen"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 131,
+      "module": "Dispositivos, procedimientos y preparación",
+      "role_focus": "common",
+      "prompt": "Antes de realizar un procedimiento, ¿qué debe comprobarse?",
+      "options": {
+        "A": "Indicación, identidad, preparación, consentimiento aplicable y material",
+        "B": "Solo disponibilidad de material",
+        "C": "Que el acompañante esté presente",
+        "D": "Que el procedimiento sea rápido"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 132,
+      "module": "Dispositivos, procedimientos y preparación",
+      "role_focus": "common",
+      "prompt": "¿Qué hacer si un dispositivo invasivo se desplaza accidentalmente?",
+      "options": {
+        "A": "No reintroducirlo sin indicación; asegurar, valorar y avisar al equipo responsable",
+        "B": "Empujarlo de nuevo",
+        "C": "Ocultarlo",
+        "D": "Dejarlo sin fijación"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 133,
+      "module": "Dispositivos, procedimientos y preparación",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante una bomba de infusión que indica oclusión?",
+      "options": {
+        "A": "Valorar al paciente y revisar línea/equipo según competencia y protocolo",
+        "B": "Aumentar la velocidad",
+        "C": "Ignorar la alarma",
+        "D": "Desconectar sin evaluar"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 134,
+      "module": "Dispositivos, procedimientos y preparación",
+      "role_focus": "common",
+      "prompt": "¿Qué medida es importante antes de una toma de muestra sanguínea?",
+      "options": {
+        "A": "Verificar identidad, orden, preparación y tubos requeridos",
+        "B": "Etiquetar al final con memoria",
+        "C": "Usar tubos indistintamente",
+        "D": "No comprobar identificación"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 135,
+      "module": "Dispositivos, procedimientos y preparación",
+      "role_focus": "common",
+      "prompt": "¿Qué se debe hacer al observar infiltración o extravasación sospechada?",
+      "options": {
+        "A": "Detener infusión y activar el protocolo específico, sin retirar/manipular más allá de competencia",
+        "B": "Aumentar velocidad",
+        "C": "Aplicar masaje intenso",
+        "D": "Continuar hasta terminar"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 136,
+      "module": "Dispositivos, procedimientos y preparación",
+      "role_focus": "common",
+      "prompt": "¿Qué es correcto al preparar un campo limpio o estéril?",
+      "options": {
+        "A": "Mantener técnica correspondiente y reemplazar material contaminado",
+        "B": "Tocar superficies estériles con guantes no estériles",
+        "C": "Usar material caído",
+        "D": "Continuar tras contaminación"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 137,
+      "module": "Dispositivos, procedimientos y preparación",
+      "role_focus": "common",
+      "prompt": "¿Qué hacer si no se conoce el funcionamiento de un equipo clínico?",
+      "options": {
+        "A": "Solicitar capacitación o apoyo antes de usarlo",
+        "B": "Experimentar con el paciente conectado",
+        "C": "Buscar instrucciones no oficiales durante el procedimiento",
+        "D": "Omitir verificaciones"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 138,
+      "module": "Dispositivos, procedimientos y preparación",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse con un dispositivo que presenta daño visible?",
+      "options": {
+        "A": "Retirarlo de uso, identificarlo y reportarlo según procedimiento",
+        "B": "Usarlo con precaución",
+        "C": "Repararlo improvisadamente",
+        "D": "Entregarlo a otro servicio sin aviso"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 139,
+      "module": "Dispositivos, procedimientos y preparación",
+      "role_focus": "common",
+      "prompt": "¿Qué se debe verificar antes de una transfusión, conforme a protocolo?",
+      "options": {
+        "A": "Identidad, compatibilidad y verificaciones independientes requeridas",
+        "B": "Solo el grupo sanguíneo recordado",
+        "C": "Que la bolsa tenga color esperado",
+        "D": "Que otro paciente confirme"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 140,
+      "module": "Dispositivos, procedimientos y preparación",
+      "role_focus": "common",
+      "prompt": "Ante escalofríos, disnea o malestar durante una transfusión, ¿qué corresponde?",
+      "options": {
+        "A": "Detener transfusión y activar protocolo de reacción transfusional inmediatamente",
+        "B": "Acelerar la infusión",
+        "C": "Esperar a que termine",
+        "D": "Desechar bolsa sin notificar"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 141,
+      "module": "Calidad, humanización y trabajo en equipo",
+      "role_focus": "common",
+      "prompt": "¿Qué caracteriza una cultura de seguridad?",
+      "options": {
+        "A": "Comunicación abierta, aprendizaje y reporte de riesgos",
+        "B": "Ocultar errores",
+        "C": "Buscar culpables antes de atender",
+        "D": "Evitar reportes"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 142,
+      "module": "Calidad, humanización y trabajo en equipo",
+      "role_focus": "common",
+      "prompt": "¿Qué hacer si una tarea excede la competencia o autorización propia?",
+      "options": {
+        "A": "No realizarla y solicitar al profesional competente",
+        "B": "Hacerla para demostrar iniciativa",
+        "C": "Pedir al paciente que supervise",
+        "D": "Delegarla informalmente"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 143,
+      "module": "Calidad, humanización y trabajo en equipo",
+      "role_focus": "common",
+      "prompt": "¿Qué es una delegación segura?",
+      "options": {
+        "A": "Asignar tareas compatibles con competencia, contexto y supervisión requerida",
+        "B": "Transferir toda responsabilidad",
+        "C": "Delegar sin instrucciones",
+        "D": "Asignar por antigüedad únicamente"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 144,
+      "module": "Calidad, humanización y trabajo en equipo",
+      "role_focus": "common",
+      "prompt": "¿Qué conducta mejora el trabajo interdisciplinario?",
+      "options": {
+        "A": "Compartir información pertinente y confirmar acuerdos",
+        "B": "Retener datos relevantes",
+        "C": "Usar mensajes ambiguos",
+        "D": "Evitar preguntas"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 145,
+      "module": "Calidad, humanización y trabajo en equipo",
+      "role_focus": "common",
+      "prompt": "¿Qué hacer si se recibe una instrucción que parece poner en riesgo al paciente?",
+      "options": {
+        "A": "Pedir aclaración, expresar la preocupación y escalar por canales definidos",
+        "B": "Cumplir sin cuestionar",
+        "C": "Ignorar al paciente",
+        "D": "Alterar la historia clínica"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 146,
+      "module": "Calidad, humanización y trabajo en equipo",
+      "role_focus": "common",
+      "prompt": "¿Qué es una práctica de atención centrada en la persona?",
+      "options": {
+        "A": "Incluir preferencias, necesidades y valores en el cuidado",
+        "B": "Aplicar el mismo plan sin considerar contexto",
+        "C": "Priorizar comodidad del equipo",
+        "D": "Evitar participación"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 147,
+      "module": "Calidad, humanización y trabajo en equipo",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse ante una queja del paciente?",
+      "options": {
+        "A": "Escuchar, registrar y orientar por el canal institucional correspondiente",
+        "B": "Discutir",
+        "C": "Ignorarla",
+        "D": "Prometer una compensación no autorizada"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 148,
+      "module": "Calidad, humanización y trabajo en equipo",
+      "role_focus": "common",
+      "prompt": "¿Qué aporta una lista de verificación?",
+      "options": {
+        "A": "Ayuda a reducir omisiones en procesos definidos",
+        "B": "Sustituye el juicio clínico",
+        "C": "Garantiza ausencia total de errores",
+        "D": "Elimina necesidad de comunicación"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 149,
+      "module": "Calidad, humanización y trabajo en equipo",
+      "role_focus": "common",
+      "prompt": "¿Qué debe hacerse cuando hay sobrecarga que compromete la seguridad?",
+      "options": {
+        "A": "Comunicarlo y activar apoyo/priorización institucional",
+        "B": "Ocultar la situación",
+        "C": "Omitir cuidados sin informar",
+        "D": "Falsificar registros"
+      },
+      "correct": "A"
+    },
+    {
+      "id": 150,
+      "module": "Calidad, humanización y trabajo en equipo",
+      "role_focus": "common",
+      "prompt": "¿Cuál es una conducta profesional adecuada al recibir retroalimentación?",
+      "options": {
+        "A": "Escuchar, aclarar y usarla para mejorar la práctica",
+        "B": "Responder con hostilidad",
+        "C": "Ignorar toda observación",
+        "D": "Cambiar registros"
+      },
+      "correct": "A"
+    }
+  ],
+  "open": [
+    {
+      "id": 1,
+      "module": "Fundamentos y seguridad del paciente",
+      "prompt": "Describa cómo realizaría una verificación segura de identidad antes de un procedimiento y qué haría si encuentra discrepancias."
+    },
+    {
+      "id": 2,
+      "module": "Fundamentos y seguridad del paciente",
+      "prompt": "Explique cómo identificaría y reduciría el riesgo de caída de una persona hospitalizada, incluyendo qué comunicaría al equipo."
+    },
+    {
+      "id": 3,
+      "module": "Bioseguridad e higiene de manos",
+      "prompt": "Describa los pasos que seguiría ante una exposición accidental a sangre o fluidos biológicos durante el turno."
+    },
+    {
+      "id": 4,
+      "module": "Bioseguridad e higiene de manos",
+      "prompt": "Explique cómo seleccionaría y utilizaría los elementos de protección personal según el riesgo de la actividad."
+    },
+    {
+      "id": 5,
+      "module": "Signos vitales y valoración",
+      "prompt": "Un paciente presenta un cambio agudo en sus signos vitales respecto a mediciones previas. Describa su valoración inicial, verificación y comunicación."
+    },
+    {
+      "id": 6,
+      "module": "Signos vitales y valoración",
+      "prompt": "Explique cómo registraría un dolor referido por el paciente y cómo evaluaría la respuesta a las intervenciones 
+indicadas."
+    },
+    {
+      "id": 7,
+      "module": "Administración segura de medicamentos",
+      "prompt": "Describa las verificaciones que realizaría antes, durante y después de administrar un medicamento."
+    },
+    {
+      "id": 8,
+      "module": "Administración segura de medicamentos",
+      "prompt": "Explique cómo actuaría ante una orden ilegible, una alergia no registrada o una posible reacción adversa."
+    },
+    {
+      "id": 9,
+      "module": "Prevención y control de infecciones",
+      "prompt": "Describa las medidas de cuidado y vigilancia que aplicaría a una persona con un dispositivo invasivo, dentro de su competencia."
+    },
+    {
+      "id": 10,
+      "module": "Prevención y control de infecciones",
+      "prompt": "Explique cómo actuaría si observa una ruptura de técnica aséptica durante un procedimiento."
+    },
+    {
+      "id": 11,
+      "module": "Movilización, piel y cuidado básico",
+      "prompt": "Proponga un plan básico de prevención de lesiones por presión para una persona con movilidad reducida, de acuerdo con valoración y protocolo."
+    },
+    {
+      "id": 12,
+      "module": "Movilización, piel y cuidado básico",
+      "prompt": "Describa cómo prepararía y realizaría un traslado seguro de una persona con dependencia funcional."
+    },
+    {
+      "id": 13,
+      "module": "Urgencias y respuesta inicial",
+      "prompt": "Una persona presenta dificultad respiratoria súbita. Describa las acciones inmediatas, la solicitud de ayuda y la información que entregaría al equipo."
+    },
+    {
+      "id": 14,
+      "module": "Urgencias y respuesta inicial",
+      "prompt": "Explique cómo actuaría ante una persona que no responde y no respira 
+normalmente, de acuerdo con su entrenamiento y el protocolo institucional."
+    },
+    {
+      "id": 15,
+      "module": "Comunicación, ética y derechos",
+      "prompt": "Describa cómo protegería la confidencialidad cuando un familiar solicita información clínica sin autorización."
+    },
+    {
+      "id": 16,
+      "module": "Comunicación, ética y derechos",
+      "prompt": "Explique cómo 
+garantizaría una comunicación respetuosa y comprensible con una persona que manifiesta temor o rechaza un procedimiento."
+    },
+    {
+      "id": 17,
+      "module": "Documentación y continuidad",
+      "prompt": "Describa qué información considera indispensable en un relevo de turno para asegurar continuidad y seguridad del cuidado."
+    },
+    {
+      "id": 18,
+      "module": "Documentación y continuidad",
+      "prompt": "Explique cómo corregiría un error en un registro clínico manteniendo la trazabilidad y cumpliendo la política institucional."
+    },
+    {
+      "id": 19,
+      "module": "Salud materna y neonatal",
+      "prompt": "Una gestante refiere sangrado vaginal y dolor intenso. Describa cómo priorizaría la atención y qué información comunicaría."
+    },
+    {
+      "id": 20,
+      "module": "Salud materna y 
+neonatal",
+      "prompt": "Describa qué signos de alarma observaría en un recién nacido y cómo escalaría un hallazgo preocupante."
+    },
+    {
+      "id": 21,
+      "module": "Pediatría y cuidado familiar",
+      "prompt": "Explique qué verificaciones realizaría antes de administrar un medicamento pediátrico prescrito por peso."
+    },
+    {
+      "id": 22,
+      "module": "Pediatría y cuidado familiar",
+      "prompt": "Describa cómo respondería ante un niño con signos de dificultad respiratoria mientras llega el equipo de atención."
+    },
+    {
+      "id": 23,
+      "module": "Salud mental y trato humanizado",
+      "prompt": "Una persona expresa ideas de hacerse daño. Describa cómo priorizaría su seguridad y activaría apoyo."
+    },
+    {
+      "id": 24,
+      "module": "Salud mental y trato humanizado",
+      "prompt": "Explique cómo abordaría una situación de agitación manteniendo la seguridad, dignidad y comunicación terapéutica."
+    },
+    {
+      "id": 25,
+      "module": "Nutrición, eliminación y balance",
+      "prompt": "Describa cómo vigilaría el balance de líquidos y qué hallazgos comunicaría oportunamente."
+    }
+  ],
+  "_notice": "BORRADOR EDUCATIVO NO VALIDADO. Requiere revisión y aprobación 
+por profesional(es) de enfermería y adecuación a protocolos institucionales y normativa colombiana vigente antes de aplicarse a candidatas."
 }
