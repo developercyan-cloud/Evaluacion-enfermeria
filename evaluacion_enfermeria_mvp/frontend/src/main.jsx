@@ -41,7 +41,10 @@ setScholarshipPercentage(d.scholarship_percentage||null);
 setWheelPrize(d.scholarship_percentage?`Beca del ${d.scholarship_percentage}%`:'' );
 setProfileDecision(d.profile_decision||null);
 setProfileConfirmed(Boolean(d.submitted||d.profile_decision==='accepted'));
-if(d.submitted||d.profile_decision==='accepted'){
+if(d.open_only_mode){
+setFilter('open');
+setResult(null);
+}else if(d.submitted||d.profile_decision==='accepted'){
 setFilter('objective');
 }else if(d.username==='1022925238'||loggedUsername==='1022925238'||d.profile_enabled===true||String(d.candidate||'').toUpperCase().includes('MARGITH DAYAN')){
 setFilter('profile');
@@ -79,6 +82,13 @@ try{await flushAllOpenSaves();
 const d=await request('/submit',{method:'POST',headers:headers()});
 setResult(d);
 setExam(p=>({...p,submitted:true}));}catch(e){setError(e.message)}finally{setBusy(false)}}
+
+async function reopenOpenQuestions(){try{const d=await request('/reopen-open',{method:'POST',headers:headers()});
+if(!d.reopened)throw new Error('No se pudo reabrir la sección pendiente');
+setResult(null);
+await loadExam();
+setFilter('open');
+setError('');}catch(e){setError(e.message)}}
 
 async function pdf(){try{const blob=await request('/result.pdf',{headers:{Authorization:`Bearer ${token}`}});
 const url=URL.createObjectURL(blob);
@@ -288,6 +298,7 @@ if(result?.submitted||exam.submitted)return (
 <p>El proceso de selección continuará y recibirá información a través del correo electrónico.</p>
 
 <button className="primary" onClick={pdf}>Descargar PDF individual</button>
+{isProfileAccount&&<button className="resume-scholarship" onClick={reopenOpenQuestions}>Completar las 25 respuestas abiertas pendientes</button>}
 
 <button className="resume-scholarship" onClick={async()=>{try{const latest=await request('/exam',{headers:headers()});
 const saved=latest.scholarship_percentage;
@@ -341,7 +352,7 @@ return (
 <div className="scholarship-instruction">Tu beneficio promocional quedó guardado. Una vez completes y envíes la evaluación, podrás continuar con el proceso de aplicación a la beca.</div>
 
 <nav className="tabs">
-<button className={filter==='objective'?'active':''} onClick={()=>setFilter('objective')}>Selección múltiple (150)</button>
+<button className={filter==='objective'?'active':''} disabled={exam.open_only_mode} onClick={()=>!exam.open_only_mode&&setFilter('objective')}>Selección múltiple (150) · {exam.open_only_mode?'Bloqueadas':''}</button>
 
 <button className={filter==='open'?'active':''} onClick={()=>setFilter('open')}>Preguntas abiertas (25)</button>
 {isProfileAccount&&
@@ -403,7 +414,7 @@ scheduleOpenSave(q.id,val);}} onBlur={e=>flushOpenSave(q.id,e.target.value)}/>
 )}</section>
 }
 <footer className="submitbar"><span>{totalAnswered} de 175 respuestas guardadas</span>
-<button className="primary" disabled={busy} onClick={submit}>{busy?'Enviando…':'Enviar evaluación definitiva'}</button>
+<button className="primary" disabled={busy} onClick={submit}>{busy?'Enviando…':exam.open_only_mode?'Enviar las 25 respuestas abiertas':'Enviar evaluación definitiva'}</button>
 </footer>
 {error&&
 <p className="error">{error}</p>
