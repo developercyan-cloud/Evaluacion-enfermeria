@@ -142,7 +142,21 @@ def exam(candidate: Candidate = Depends(current_candidate), db: Session = Depend
         spin.spun_at = datetime.now(timezone.utc)
         db.commit()
         db.refresh(spin)
-    return {"candidate":candidate.display_name, "username":candidate.username, "profile_enabled":candidate.username == "1022925238" or "MARGITH DAYAN" in candidate.display_name.upper(), "profile_decision": (db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first().decision if db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first() else None), "scholarship_percentage": (spin.percentage if spin else None), "objective":objective, "open":bank["open"], "answers":saved, "submitted":attempt.submitted}
+    return {"candidate":candidate.display_name, "username":candidate.username, "profile_enabled":candidate.username == "1022925238" or "MARGITH DAYAN" in candidate.display_name.upper(), "profile_decision": (db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first().decision if db.query(ProfileDecision).filter_by(candidate_id=candidate.id).first() else None), "scholarship_percentage": (spin.percentage if spin else None), "objective":objective, "open":bank["open"], "answers":saved, "submitted":attempt.submitted, "open_only_mode": bool(attempt.submitted_at and not attempt.submitted)}
+
+@app.post("/reopen-open")
+def reopen_open_questions(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    # This reopening is restricted to the Margith profile account.
+    if candidate.username != "1022925238" and "MARGITH DAYAN" not in candidate.display_name.upper():
+        raise HTTPException(status_code=403, detail="La reapertura no está habilitada para esta cuenta")
+    attempt = get_attempt(db, candidate)
+    if not attempt.submitted or not attempt.submitted_at:
+        raise HTTPException(status_code=409, detail="No existe un envío previo que pueda reabrirse")
+    # Keep submitted_at as the marker of a previously submitted attempt.
+    # Existing objective answers remain stored and are locked by /answers.
+    attempt.submitted = False
+    db.commit()
+    return {"reopened": True, "open_only_mode": True}
 
 @app.post("/answers")
 def save_answer(body: SaveAnswer, candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
@@ -154,6 +168,8 @@ def save_answer(body: SaveAnswer, candidate: Candidate = Depends(current_candida
     if attempt.submitted:
         raise HTTPException(status_code=409, detail="La evaluación ya fue enviada y está bloqueada")
     q = next(q for q in bank["objective"] + bank["open"] if q["id"] == body.question_id)
+    if attempt.submitted_at is not None and q in bank["objective"]:
+        raise HTTPException(status_code=403, detail="Las 150 respuestas objetivas ya enviadas están bloqueadas y no se pueden modificar.")
     if q in bank["objective"] and body.answer not in q.get("options", {}):
         raise HTTPException(status_code=422, detail="Opción inválida")
     row = db.query(Answer).filter_by(attempt_id=attempt.id, question_id=body.question_id).first()
@@ -173,6 +189,10 @@ def submit(candidate: Candidate = Depends(current_candidate), db: Session = Depe
     if attempt.submitted:
         raise HTTPException(status_code=409, detail="La evaluación ya fue enviada")
     saved = {a.question_id:a.answer for a in attempt.answers}
+    if attempt.submitted_at is not None:
+        missing_open = [q["id"] for q in bank["open"] if not saved.get(q["id"], "").strip()]
+        if missing_open:
+            raise HTTPException(status_code=422, detail=f"Faltan {len(missing_open)} respuestas abiertas por completar.")
     correct = sum(1 for q in bank["objective"] if saved.get(q["id"]) == q["correct"])
     incorrect = 150 - correct
     attempt.submitted = True
