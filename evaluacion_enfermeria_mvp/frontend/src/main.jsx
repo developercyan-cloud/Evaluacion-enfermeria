@@ -91,6 +91,7 @@ setExam(p=>({...p,submitted:true}));}catch(e){setError(e.message)}finally{setBus
 
 async function openScholarshipResume(){try{const [latest,application]=await Promise.all([request('/exam',{headers:headers()}),request('/scholarship-application',{headers:headers()})]);const saved=latest.scholarship_percentage;if(![40,60].includes(saved))throw new Error('No encontramos un porcentaje guardado para esta cuenta.');if(application.percentage!==saved)throw new Error('El beneficio guardado no coincide con el registro de la solicitud.');setScholarshipPercentage(saved);setScholarshipApplication(application);setScholarshipResumeOpen(true);setError('');}catch(e){setError(e.message);}}
 async function openScholarshipDashboard(){try{const docs=await request('/scholarship-documents',{headers:headers()});setScholarshipDocuments(docs);setScholarshipDashboardOpen(true);setScholarshipResumeOpen(false);setError('');}catch(e){setError(e.message);}}
+function closeScholarshipDashboard(){setScholarshipDashboardOpen(false);setScholarshipResumeOpen(true);setError('');}
 async function uploadScholarshipDocument(kind,file){if(!file)return;if(!documentConsent){setError('Debes aceptar el tratamiento de datos antes de cargar documentos.');return;}if(file.size>8*1024*1024){setError('El archivo supera el límite de 8 MB.');return;}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){setError('Selecciona una fotografía JPG, PNG o WEBP.');return;}setUploadingDocument(kind);setError('');try{const form=new FormData();form.append('file',file);form.append('consent','true');const response=await fetch(API+'/scholarship-documents/'+kind,{method:'POST',headers:{Authorization:`Bearer ${token}`},body:form});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||'No fue posible cargar el archivo');const docs=await request('/scholarship-documents',{headers:headers()});setScholarshipDocuments(docs);setError('');}catch(e){setError(e.message);}finally{setUploadingDocument('');}}
 async function startScholarshipApplication(){setScholarshipStarting(true);try{const application=await request('/scholarship-application',{method:'POST',headers:headers()});setScholarshipApplication(application);setError('');}catch(e){setError(e.message);}finally{setScholarshipStarting(false);}}
 
@@ -231,7 +232,7 @@ if(result?.submitted||exam.submitted)return (
 </section>
 {error&&<p className="error">{error}</p>}
 <p className="modal-disclaimer">La carga se realiza en almacenamiento privado configurado por la plataforma. Tus archivos no se han enviado a la Universidad de La Sabana. El descuento del 40% es información suministrada para este proceso, no una beca adjudicada ni una aprobación institucional. La institución debe confirmar requisitos, vigencia, cobertura, valor y condiciones.</p>
-<button className="spin-button" onClick={()=>setScholarshipDashboardOpen(false)}>Guardar y salir</button>
+<button type="button" className="spin-button" onClick={closeScholarshipDashboard}>Guardar y salir</button>
 </section>
 </div>
 }</main>
