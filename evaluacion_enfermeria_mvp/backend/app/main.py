@@ -176,7 +176,8 @@ def start_scholarship_application(candidate: Candidate = Depends(current_candida
     }
 
 
-SCHOLARSHIP_DOCUMENT_DIR = Path(os.getenv("PRIVATE_DOCUMENTS_DIR", "/data/private_documents"))
+PRIVATE_DOCUMENTS_DIR = os.getenv("PRIVATE_DOCUMENTS_DIR", "").strip()
+SCHOLARSHIP_DOCUMENT_DIR = Path(PRIVATE_DOCUMENTS_DIR) if PRIVATE_DOCUMENTS_DIR else None
 SCHOLARSHIP_DOCUMENT_TYPES = {"selfie", "id_front", "id_back"}
 MAX_SCHOLARSHIP_FILE_BYTES = 8 * 1024 * 1024
 
@@ -237,6 +238,8 @@ async def upload_scholarship_document(
     detected_type, extension = document_image_type(data)
     if not detected_type:
         raise HTTPException(status_code=415, detail="Formato no válido. Sube una imagen JPG, PNG o WEBP")
+    if SCHOLARSHIP_DOCUMENT_DIR is None:
+        raise HTTPException(status_code=503, detail="El almacenamiento persistente privado aún no está configurado.")
     safe_original = Path(file.filename or "documento").name[:240]
     stored_name = f"{candidate.id}_{document_type}_{uuid.uuid4().hex}{extension}"
     try:
