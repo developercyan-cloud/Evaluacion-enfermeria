@@ -4,6 +4,11 @@ import './style.css';
 const API = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 function App(){
 const [token,setToken]=useState(localStorage.getItem('exam_token')||'');
+const [isAdmin,setIsAdmin]=useState(localStorage.getItem('exam_admin')==='true');
+const [adminReview,setAdminReview]=useState(null);
+const [adminImages,setAdminImages]=useState({});
+const [adminNotes,setAdminNotes]=useState('');
+const [adminBusy,setAdminBusy]=useState(false);
 const [loggedUsername,setLoggedUsername]=useState(localStorage.getItem('exam_username')||'');
 const [username,setUsername]=useState('');
 const [password,setPassword]=useState('');
@@ -38,10 +43,10 @@ return d;}
 
 async function login(e){e.preventDefault();
 setError('');
-try{const d=await request('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});localStorage.setItem('exam_token',d.access_token);localStorage.setItem('exam_username',username.trim());
-setLoggedUsername(username.trim());
-setToken(d.access_token);}catch(x){setError(x.message)}}
-useEffect(()=>{if(token)loadExam().catch(e=>setError(e.message));},[token]);
+try{let d;let admin=false;try{d=await request('/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});}catch(candidateError){d=await request('/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});admin=true;}
+localStorage.setItem('exam_token',d.access_token);localStorage.setItem('exam_username',username.trim());localStorage.setItem('exam_admin',admin?'true':'false');
+setLoggedUsername(username.trim());setIsAdmin(admin);setToken(d.access_token);}catch(x){setError(x.message)}}
+useEffect(()=>{if(token&&!isAdmin)loadExam().catch(e=>setError(e.message));if(token&&isAdmin)loadAdminReview().catch(e=>setError(e.message));},[token,isAdmin]);
 async function loadExam(){const d=await request('/exam',{headers:headers()});
 setExam(d);
 setScholarshipPercentage(d.scholarship_percentage||null);
@@ -91,6 +96,9 @@ setResult(d);
 setExam(p=>({...p,submitted:true}));}catch(e){setError(e.message)}finally{setBusy(false)}}
 
 function showScholarshipProcess(docs){setScholarshipDocuments(docs);setScholarshipDashboardOpen(false);setScholarshipResumeOpen(false);setScholarshipProcessOpen(true);setError('');}
+async function loadAdminReview(){const d=await request('/admin/scholarship-review',{headers:headers()});setAdminReview(d);}
+async function viewAdminDocument(doc){try{const response=await fetch(API+'/admin/scholarship-review/document/'+doc.id,{headers:{Authorization:`Bearer ${token}`}});if(!response.ok)throw new Error('No se pudo abrir el documento');const blob=await response.blob();const url=URL.createObjectURL(blob);setAdminImages(p=>({...p,[doc.type]:url}));}catch(e){setError(e.message);}}
+async function submitAdminDecision(decision){if(!window.confirm(decision==='approved'?'¿Confirmas que los datos y documentos fueron revisados y aprobados?':'¿Confirmas que deseas rechazar la validación?'))return;setAdminBusy(true);try{await request('/admin/scholarship-review/decision',{method:'POST',headers:headers(),body:JSON.stringify({decision,notes:adminNotes})});await loadAdminReview();setError('');}catch(e){setError(e.message);}finally{setAdminBusy(false);}}
 async function openScholarshipResume(){try{const [latest,application,docs]=await Promise.all([request('/exam',{headers:headers()}),request('/scholarship-application',{headers:headers()}),request('/scholarship-documents',{headers:headers()})]);const saved=latest.scholarship_percentage;if(![40,60].includes(saved))throw new Error('No encontramos un porcentaje guardado para esta cuenta.');if(application.percentage!==saved)throw new Error('El beneficio guardado no coincide con el registro de la solicitud.');setScholarshipPercentage(saved);setScholarshipApplication(application);if(docs.documents_complete&&docs.consent_confirmed)showScholarshipProcess(docs);else{setScholarshipDocuments(docs);setScholarshipResumeOpen(true);setError('');}}catch(e){setError(e.message);}}
 async function openScholarshipDashboard(){try{const docs=await request('/scholarship-documents',{headers:headers()});if(docs.documents_complete&&docs.consent_confirmed){showScholarshipProcess(docs);return;}setScholarshipDocuments(docs);setScholarshipDashboardOpen(true);setScholarshipResumeOpen(false);setError('');}catch(e){setError(e.message);}}
 function closeScholarshipDashboard(){if(scholarshipDocuments?.documents_complete&&scholarshipDocuments?.consent_confirmed)showScholarshipProcess(scholarshipDocuments);else{setScholarshipDashboardOpen(false);setScholarshipResumeOpen(true);setError('');}}
@@ -108,9 +116,9 @@ async function pdf(){try{const blob=await request('/result.pdf',{headers:{Author
 const url=URL.createObjectURL(blob);
 const a=document.createElement('a');a.href=url;a.download='evaluacion_enfermeria.pdf';a.click();URL.revokeObjectURL(url);}catch(e){setError(e.message)}}
 
-function logout(){localStorage.removeItem('exam_token');localStorage.removeItem('exam_username');
+function logout(){localStorage.removeItem('exam_token');localStorage.removeItem('exam_username');localStorage.removeItem('exam_admin');
 setLoggedUsername('');
-setToken('');
+setIsAdmin(false);setAdminReview(null);setToken('');
 setExam(null);
 setResult(null)}
 
@@ -137,6 +145,22 @@ if(!token)return (
 }
 <small>Acceso individual · Sesión privada</small>
 </section>
+</main>
+);
+if(isAdmin&&token)return (
+<main className="wrap">
+<header className="topbar"><div><p className="eyebrow">PANEL PRIVADO</p><h1>Validación de beneficio académico</h1></div><button className="quiet" onClick={logout}>Cerrar sesión</button></header>
+{adminReview? <section className="panel scholarship-dashboard">
+<h2>Expediente de candidata</h2>
+<div className="dashboard-personal"><p><span>Nombre</span><strong>{adminReview.candidate_name}</strong></p><p><span>Documento</span><strong>{adminReview.document_number}</strong></p></div>
+<div className="application-status"><span>Estado de validación</span><strong>{adminReview.review_status==='approved'?'Validación aprobada':adminReview.review_status==='rejected'?'Validación rechazada':'Pendiente de revisión'}</strong><p>{adminReview.reviewed_at?'Última decisión: '+new Date(adminReview.reviewed_at).toLocaleString():'Revisa los documentos antes de tomar una decisión.'}</p></div>
+<h3>Documentos recibidos</h3>
+{['selfie','id_front','id_back'].map(kind=>{const doc=adminReview.documents?.find(x=>x.type===kind);return <div className="document-upload" key={kind}><div className="document-upload-info"><strong>{kind==='selfie'?'Selfie':kind==='id_front'?'Documento frontal':'Documento posterior'}</strong><small>{doc?doc.name:'Documento pendiente'}</small></div>{doc&&<button className="upload-control" onClick={()=>viewAdminDocument(doc)}>Ver documento</button>}{adminImages[kind]&&<img src={adminImages[kind]} alt={kind} style={{maxWidth:'100%',maxHeight:360,objectFit:'contain'}}/>}</div>})}
+<p><strong>Autorización registrada:</strong> {adminReview.consent_confirmed?'Sí':'No'}</p>
+<label>Observaciones de revisión<textarea rows="3" value={adminNotes} onChange={e=>setAdminNotes(e.target.value)} placeholder="Observaciones internas (opcional)"/></label>
+<div className="row-actions"><button className="primary" disabled={adminBusy||!adminReview.documents_complete||!adminReview.consent_confirmed} onClick={()=>submitAdminDecision('approved')}>Aprobar validación</button><button className="quiet" disabled={adminBusy||!adminReview.documents_complete||!adminReview.consent_confirmed} onClick={()=>submitAdminDecision('rejected')}>Rechazar validación</button></div>
+</section>:<p>Cargando expediente…</p>}
+{error&&<p className="error">{error}</p>}
 </main>
 );
 if(!exam)return (
