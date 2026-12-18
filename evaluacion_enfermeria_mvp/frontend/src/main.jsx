@@ -16,7 +16,7 @@ const [scholarshipOpen,setScholarshipOpen]=useState(false);
 const [wheelSpinning,setWheelSpinning]=useState(false);
 const [wheelPrize,setWheelPrize]=useState('');
 const [scholarshipPercentage,setScholarshipPercentage]=useState(null);
-const [scholarshipResumeOpen,setScholarshipResumeOpen]=useState(false);
+const [scholarshipResumeOpen,setScholarshipResumeOpen]=useState(false);\nconst [scholarshipApplication,setScholarshipApplication]=useState(null);\nconst [scholarshipStarting,setScholarshipStarting]=useState(false);
 const [profileConfirmed,setProfileConfirmed]=useState(false);
 const [profileDecision,setProfileDecision]=useState(null);
 const [verificationStage,setVerificationStage]=useState(-1);
@@ -82,6 +82,9 @@ try{await flushAllOpenSaves();
 const d=await request('/submit',{method:'POST',headers:headers()});
 setResult(d);
 setExam(p=>({...p,submitted:true}));}catch(e){setError(e.message)}finally{setBusy(false)}}
+
+async function openScholarshipResume(){try{const [latest,application]=await Promise.all([request('/exam',{headers:headers()}),request('/scholarship-application',{headers:headers()})]);const saved=latest.scholarship_percentage;if(![40,60].includes(saved))throw new Error('No encontramos un porcentaje guardado para esta cuenta.');if(application.percentage!==saved)throw new Error('El beneficio guardado no coincide con el registro de la solicitud.');setScholarshipPercentage(saved);setScholarshipApplication(application);setScholarshipResumeOpen(true);setError('');}catch(e){setError(e.message);}}
+async function startScholarshipApplication(){setScholarshipStarting(true);try{const application=await request('/scholarship-application',{method:'POST',headers:headers()});setScholarshipApplication(application);setError('');}catch(e){setError(e.message);}finally{setScholarshipStarting(false);}}
 
 async function reopenOpenQuestions(){try{const d=await request('/reopen-open',{method:'POST',headers:headers()});
 if(!d.reopened)throw new Error('No se pudo reabrir la sección pendiente');
@@ -152,32 +155,38 @@ if(result?.submitted||exam.submitted)return (
 
 <button className="primary" onClick={pdf}>Descargar PDF individual</button>
 {isProfileAccount&&<button className="resume-scholarship" onClick={reopenOpenQuestions}>Completar las 25 respuestas abiertas pendientes</button>}
-{
-<button className="resume-scholarship" onClick={async()=>{try{const latest=await request('/exam',{headers:headers()});
-const saved=latest.scholarship_percentage;
-if(saved===40||saved===60){setScholarshipPercentage(saved);
-setScholarshipResumeOpen(true);}else{setError('No encontramos un porcentaje guardado para esta cuenta.');}}catch(e){setError(e.message);}}}>Retomar beca</button>
-}
+<button className="resume-scholarship" onClick={openScholarshipResume}>Retomar beca</button>
 <button className="quiet" onClick={logout}>Cerrar sesión</button>
+{error&&<p className="error">{error}</p>}
 </section>
 {scholarshipResumeOpen&&
 <div className="modal-backdrop">
-<section className="scholarship-modal" role="dialog" aria-modal="true">
+<section className="scholarship-modal scholarship-resume-modal" role="dialog" aria-modal="true" aria-labelledby="resume-scholarship-title">
 <button className="modal-close" onClick={()=>setScholarshipResumeOpen(false)}>×</button>
-
-<p className="eyebrow">TU RESULTADO GUARDADO</p>
-
-<h2>Retomar proceso de beca</h2>
-
+<p className="eyebrow">CONTINUACIÓN DE TU BECA</p>
+<h2 id="resume-scholarship-title">Tu proceso de beca</h2>
 <div className="prize-result">
-<strong>Beca del {scholarshipPercentage}%</strong>
-
-<small>Este porcentaje promocional quedó guardado en tu cuenta. Podrás continuar con el proceso de la beca al finalizar la evaluación.</small>
+<strong>Beneficio promocional guardado: {scholarshipPercentage}%</strong>
+<small>Este es el porcentaje registrado en tu cuenta. Se conserva al cerrar sesión y no se volverá a sortear.</small>
 </div>
-
-<p className="modal-disclaimer">La adjudicación de la beca dependera de la evaluación en curso y posterior pago. Esta promoción por si sola no garantiza el acceso a la plataforma estudiantil.</p>
-
-<button className="spin-button" onClick={()=>setScholarshipResumeOpen(false)}>Continuar</button>
+<div className="application-status">
+<span>Estado del proceso</span>
+<strong>{scholarshipApplication?.started?'En proceso':'Pendiente de iniciar'}</strong>
+<p>{scholarshipApplication?.started?'Tu proceso quedó iniciado en esta plataforma. Puedes retomarlo cuando vuelvas a ingresar.':'Aún no has iniciado el proceso de solicitud.'}</p>
+</div>
+<div className="application-steps">
+<h3>Pasos siguientes</h3>
+<ol>
+<li>Revisar las condiciones oficiales del programa y la institución responsable.</li>
+<li>Confirmar requisitos, cobertura, vigencia y costos aplicables.</li>
+<li>Presentar la solicitud ante la entidad responsable cuando sus canales y condiciones estén confirmados.</li>
+</ol>
+</div>
+<p className="modal-disclaimer">El porcentaje mostrado es promocional y no representa una beca adjudicada, una aprobación institucional ni un descuento exigible. Esta plataforma todavía no ha enviado una solicitud a una institución; la aprobación y las condiciones deben ser confirmadas por la entidad responsable.</p>
+{scholarshipApplication?.started?
+<button className="spin-button" onClick={()=>setScholarshipResumeOpen(false)}>Continuar más tarde</button>
+:
+<button className="spin-button" disabled={scholarshipStarting} onClick={startScholarshipApplication}>{scholarshipStarting?'Iniciando…':'Iniciar proceso de solicitud'}</button>}
 </section>
 </div>
 }</main>
