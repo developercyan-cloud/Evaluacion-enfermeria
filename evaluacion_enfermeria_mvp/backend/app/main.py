@@ -252,12 +252,14 @@ def get_scholarship_documents(candidate: Candidate = Depends(current_candidate),
     scholarship_candidate(candidate)
     rows = db.query(ScholarshipDocument).filter_by(candidate_id=candidate.id).order_by(ScholarshipDocument.uploaded_at.desc()).all()
     latest = {}
+    latest_rows = {}
     for row in rows:
         if row.document_type not in latest:
             latest[row.document_type] = {"uploaded": True, "status": row.status, "uploaded_at": row.uploaded_at.isoformat(), "original_name": row.original_name}
+            latest_rows[row.document_type] = row
     required_types = ("selfie", "id_front", "id_back")
     documents_complete = all(latest.get(kind, {}).get("uploaded", False) for kind in required_types)
-    consent_confirmed = documents_complete and all(latest[kind].get("status") is not None for kind in required_types) and all(row.consent_confirmed for row in rows if row.document_type in required_types)
+    consent_confirmed = documents_complete and all(latest_rows[kind].consent_confirmed for kind in required_types)
     return {
         "candidate_name": candidate.display_name,
         "document_number": candidate.username,
