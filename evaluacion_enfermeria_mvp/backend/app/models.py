@@ -72,3 +72,12 @@ class ScholarshipDocument(Base):
     status: Mapped[str] = mapped_column(String(30), default="awaiting_review")
     consent_confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+class ScholarshipReview(Base):
+    __tablename__ = "scholarship_reviews"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    candidate_id: Mapped[int] = mapped_column(ForeignKey("candidates.id"), unique=True, index=True)
+    status: Mapped[str] = mapped_column(String(30), default="pending")
+    reviewed_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
