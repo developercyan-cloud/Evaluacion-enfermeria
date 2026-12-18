@@ -211,14 +211,26 @@ if(result?.submitted||exam.submitted)return (
 <div className="dashboard-facts"><span>Duración<strong>12 semestres</strong></span><span>Valor semestre<strong>$37.690.000 COP</strong></span><span>Descuento informado<strong>40%</strong></span></div>
 <div className="dashboard-price"><span>Valor estimado con 40% de descuento</span><strong>$22.614.000 COP / semestre</strong><small>Ahorro estimado: $15.076.000 COP por semestre. Valores sujetos a confirmación oficial.</small></div>
 </div>
-<div className="application-status"><span>Estado del proceso</span><strong>En preparación</strong><p>Tu proceso está guardado en esta plataforma. Los documentos cargados quedarán pendientes de revisión.</p></div>
+<div className="application-status"><span>Estado del proceso</span><strong>{scholarshipDocuments?.documents_complete&&scholarshipDocuments?.consent_confirmed?'Documentación recibida':'En preparación'}</strong><p>{scholarshipDocuments?.documents_complete&&scholarshipDocuments?.consent_confirmed?'Recibimos los tres archivos y quedó registrada tu autorización. El expediente está pendiente de revisión.':'Tu proceso está guardado en esta plataforma. Completa los documentos requeridos para avanzar.'}</p></div>
 <div className="dashboard-personal">
 <h3>Datos registrados</h3>
 <p><span>Nombre completo</span><strong>{scholarshipDocuments?.candidate_name||'No disponible'}</strong></p>
 <p><span>Número de documento</span><strong>{scholarshipDocuments?.document_number||'No disponible'}</strong></p>
 <small>Estos datos se toman de tu cuenta y no necesitas escribirlos nuevamente.</small>
 </div>
-<div className="dashboard-documents">
+{scholarshipDocuments?.documents_complete&&scholarshipDocuments?.consent_confirmed?
+<section className="documents-complete-panel">
+<div className="documents-complete-icon">✓</div>
+<p className="eyebrow">ETAPA COMPLETADA</p>
+<h3>Documentación recibida</h3>
+<p>Los tres archivos se guardaron en el almacenamiento privado y tu autorización de tratamiento de datos quedó registrada.</p>
+<div className="documents-received-list">
+<span>✓ Selfie de la titular</span><span>✓ Documento de identidad — frontal</span><span>✓ Documento de identidad — posterior</span>
+</div>
+<div className="application-status"><span>Siguiente etapa</span><strong>Pendiente de revisión</strong><p>La recepción no equivale a una validación de identidad ni a una aprobación de la Universidad. La revisión debe realizarla una persona autorizada.</p></div>
+</section>
+:
+<><div className="dashboard-documents">
 <h3>Documentos requeridos</h3>
 <p className="dashboard-help">Cada archivo se valida antes de guardarse. Fotografías JPG, PNG o WEBP · máximo 8 MB.</p>
 {!scholarshipDocuments?.upload_enabled&&<p className="storage-warning">La carga está deshabilitada hasta configurar el almacenamiento privado persistente y publicar la política de tratamiento de datos. No se aceptarán documentos antes de completar ambos requisitos.</p>}
@@ -230,9 +242,10 @@ if(result?.submitted||exam.submitted)return (
 <div className="data-treatment-copy"><p><b>Finalidad:</b> recibir, organizar y revisar los documentos que aportas para este proceso de beneficio académico y validar que los archivos correspondan al tipo solicitado.</p><p><b>Datos tratados:</b> imagen facial del selfie y fotografías del documento de identidad. Son datos personales; la imagen facial puede tener carácter biométrico si se usa para identificarte.</p><p><b>Uso y destinatarios:</b> los archivos se almacenan en un espacio privado de esta plataforma y quedan pendientes de revisión. No se envían automáticamente a la Universidad de La Sabana ni se usan para reconocimiento facial o decisiones automatizadas.</p><p><b>Seguridad y conservación:</b> el acceso debe limitarse al personal autorizado. Los archivos se conservarán únicamente durante el tiempo necesario para gestionar este proceso y atender obligaciones legales; solicita al responsable el plazo concreto de eliminación.</p><p><b>Tus derechos:</b> puedes solicitar consulta, actualización, rectificación o supresión cuando proceda, y revocar la autorización conforme a la normativa aplicable. Para ejercerlos, contacta al responsable indicado en la política de privacidad.</p>{scholarshipDocuments?.privacy_policy_url&&<a href={scholarshipDocuments.privacy_policy_url} target="_blank" rel="noreferrer">Abrir política completa de tratamiento de datos</a>}</div></details>
 <label className="consent-check"><input type="checkbox" checked={documentConsent} onChange={e=>setDocumentConsent(e.target.checked)}/><span>He leído esta información y autorizo expresamente el tratamiento de mis imágenes y datos personales para las finalidades descritas. Entiendo que puedo retirar mi autorización cuando la ley lo permita.</span></label>
 </section>
-{error&&<p className="error">{error}</p>}
+</>
+}{error&&<p className="error">{error}</p>}
 <p className="modal-disclaimer">La carga se realiza en almacenamiento privado configurado por la plataforma. Tus archivos no se han enviado a la Universidad de La Sabana. El descuento del 40% es información suministrada para este proceso, no una beca adjudicada ni una aprobación institucional. La institución debe confirmar requisitos, vigencia, cobertura, valor y condiciones.</p>
-<button type="button" className="spin-button" onClick={closeScholarshipDashboard}>Guardar y salir</button>
+<button type="button" className="spin-button" onClick={()=>{setScholarshipDashboardOpen(false);setScholarshipResumeOpen(false);setError('');}}>{scholarshipDocuments?.documents_complete&&scholarshipDocuments?.consent_confirmed?'Finalizar':'Guardar y salir'}</button>
 </section>
 </div>
 }</main>
