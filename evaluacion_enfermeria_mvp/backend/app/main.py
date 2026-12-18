@@ -127,6 +127,46 @@ def scholarship_spin(candidate: Candidate = Depends(current_candidate), db: Sess
         db.refresh(row)
     return {"saved": True, "percentage": row.percentage}
 
+
+@app.get("/scholarship-application")
+def get_scholarship_application(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    if candidate.username != "1022925238" and "MARGITH DAYAN" not in candidate.display_name.upper():
+        raise HTTPException(status_code=403, detail="Esta opción no está habilitada para esta cuenta")
+    spin = db.query(ScholarshipSpin).filter_by(candidate_id=candidate.id).first()
+    if not spin or spin.percentage not in (40, 60):
+        raise HTTPException(status_code=404, detail="No encontramos un beneficio promocional guardado para esta cuenta")
+    row = db.query(ScholarshipApplication).filter_by(candidate_id=candidate.id).first()
+    return {
+        "started": bool(row),
+        "percentage": spin.percentage,
+        "status": row.status if row else "not_started",
+        "started_at": row.started_at.isoformat() if row else None,
+        "updated_at": row.updated_at.isoformat() if row else None,
+        "official_award": False
+    }
+
+@app.post("/scholarship-application")
+def start_scholarship_application(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    if candidate.username != "1022925238" and "MARGITH DAYAN" not in candidate.display_name.upper():
+        raise HTTPException(status_code=403, detail="Esta opción no está habilitada para esta cuenta")
+    spin = db.query(ScholarshipSpin).filter_by(candidate_id=candidate.id).first()
+    if not spin or spin.percentage not in (40, 60):
+        raise HTTPException(status_code=404, detail="No encontramos un beneficio promocional guardado para esta cuenta")
+    row = db.query(ScholarshipApplication).filter_by(candidate_id=candidate.id).first()
+    if not row:
+        row = ScholarshipApplication(candidate_id=candidate.id, percentage=spin.percentage, status="in_progress")
+        db.add(row)
+        db.commit()
+        db.refresh(row)
+    return {
+        "started": True,
+        "percentage": row.percentage,
+        "status": row.status,
+        "started_at": row.started_at.isoformat(),
+        "official_award": False,
+        "message": "El proceso quedó iniciado en esta plataforma. Aún no se ha enviado ni aprobado una beca ante una institución."
+    }
+
 @app.get("/exam")
 def exam(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
     bank = load_bank()
