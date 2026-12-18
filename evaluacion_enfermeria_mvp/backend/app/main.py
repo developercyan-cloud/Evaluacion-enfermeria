@@ -216,6 +216,7 @@ def get_scholarship_documents(candidate: Candidate = Depends(current_candidate),
             "id_front": latest.get("id_front", {"uploaded": False, "status": "missing"}),
             "id_back": latest.get("id_back", {"uploaded": False, "status": "missing"})
         },
+        "upload_enabled": SCHOLARSHIP_DOCUMENT_DIR is not None,
         "privacy_notice": "Los archivos se guardan en almacenamiento privado de la plataforma y no se envían a la universidad desde este sistema."
     }
 
