@@ -59,3 +59,18 @@
 @media(max-width:520px){.scholarship-dashboard{padding:24px 16px}.dashboard-facts{grid-template-columns:1fr}.document-upload{align-items:flex-start;flex-direction:column}.upload-control{width:100%}.dashboard-personal p{display:grid;gap:3px}.dashboard-personal p strong{text-align:left}}
 
 .storage-warning{padding:11px 12px;border:1px solid #f0d9a8;border-radius:9px;background:#fff9eb;color:#805c1e;font-size:11px;line-height:1.45}
+
+/* Compact, accessible privacy panel that follows the existing dashboard visual language */
+.data-treatment{margin:16px 0;padding:14px;border:1px solid #dce9e2;border-radius:12px;background:#f8fbf9}
+.data-treatment-heading{display:flex;align-items:center;gap:10px}
+.data-treatment-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#e7f3eb;font-size:16px}
+.data-treatment-heading div{display:grid;gap:3px;min-width:0}
+.data-treatment-heading strong{font-size:13px;color:#244a3d}
+.data-treatment-heading small{font-size:11px;color:#718078}
+.data-treatment-details{margin-top:10px;border-top:1px solid #e5eee8;padding-top:9px}
+.data-treatment-details summary{cursor:pointer;color:#176b45;font-size:11px;font-weight:800;list-style-position:inside}
+.data-treatment-copy{padding:5px 2px 0;color:#5d7066;font-size:11px;line-height:1.55}
+.data-treatment-copy p{margin:8px 0}
+.data-treatment-copy a{color:#176f69;font-weight:750}
+.data-treatment .consent-check{margin:12px 0 0;padding:11px;background:#fff;border:1px solid #e3ece6;border-radius:9px}
+.data-treatment .consent-check input{width:auto}
