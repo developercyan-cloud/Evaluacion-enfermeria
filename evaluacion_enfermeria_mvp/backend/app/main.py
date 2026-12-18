@@ -1,4 +1,4 @@
-import json, os, io, random, uuid
+import json, os, io, random, uuid, hmac
 import cv2
 import numpy as np
 from PIL import Image, UnidentifiedImageError
@@ -6,7 +6,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, FileResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import inspect, text
 from reportlab.lib.pagesizes import letter
@@ -16,9 +16,9 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
 
 from .database import Base, engine, get_db
-from .models import Candidate, Attempt, Answer, ProfileDecision, ScholarshipSpin, ScholarshipApplication, ScholarshipDocument
+from .models import Candidate, Attempt, Answer, ProfileDecision, ScholarshipSpin, ScholarshipApplication, ScholarshipDocument, ScholarshipReview
 from .schemas import LoginInput, SaveAnswer, ProfileDecisionInput
-from .security import hash_password, verify_password, create_token, current_candidate
+from .security import hash_password, verify_password, create_token, current_candidate, create_admin_token, current_admin
 
 Base.metadata.create_all(bind=engine)
 
@@ -100,6 +100,16 @@ def health():
         "bank_file_size_bytes": BANK_PATH.stat().st_size if BANK_PATH.is_file() else 0,
         "bank_load_error": BANK_LOAD_ERROR
     }
+
+@app.post("/admin/login")
+def admin_login(body: LoginInput):
+    admin_user = os.getenv("ADMIN_USERNAME", "")
+    admin_password = os.getenv("ADMIN_PASSWORD", "")
+    if not admin_user or not admin_password:
+        raise HTTPException(status_code=503, detail="El acceso administrativo aún no está configurado.")
+    if not hmac.compare_digest(body.username, admin_user) or not hmac.compare_digest(body.password, admin_password):
+        raise HTTPException(status_code=401, detail="Credenciales administrativas incorrectas")
+    return {"access_token": create_admin_token(admin_user), "token_type": "bearer", "admin": True}
 
 @app.post("/auth/login")
 def login(body: LoginInput, db: Session = Depends(get_db)):
@@ -247,6 +257,69 @@ def validate_scholarship_image(data: bytes, document_type: str):
     except (UnidentifiedImageError, OSError, cv2.error):
         raise HTTPException(status_code=415, detail="El archivo no es una imagen válida. Sube una fotografía JPG, PNG o WEBP.")
 
+@app.get("/admin/scholarship-review")
+def admin_scholarship_review(admin: str = Depends(current_admin), db: Session = Depends(get_db)):
+    candidate = db.query(Candidate).filter(
+        (Candidate.username == "1022925238") | (Candidate.display_name.ilike("%MARGITH DAYAN%"))
+    ).first()
+    if not candidate:
+        raise HTTPException(status_code=404, detail="No se encontró el expediente")
+    rows = db.query(ScholarshipDocument).filter_by(candidate_id=candidate.id).order_by(ScholarshipDocument.uploaded_at.desc()).all()
+    latest = {}
+    for row in rows:
+        if row.document_type not in latest:
+            latest[row.document_type] = {"id": row.id, "type": row.document_type, "name": row.original_name, "uploaded_at": row.uploaded_at.isoformat(), "status": row.status}
+    review = db.query(ScholarshipReview).filter_by(candidate_id=candidate.id).first()
+    return {"candidate_name": candidate.display_name, "document_number": candidate.username,
+        "documents": [latest[k] for k in ("selfie", "id_front", "id_back") if k in latest],
+        "documents_complete": all(k in latest for k in ("selfie", "id_front", "id_back")),
+        "consent_confirmed": bool(rows) and all(next((x for x in rows if x.document_type == k), None) and next(x for x in rows if x.document_type == k).consent_confirmed for k in ("selfie", "id_front", "id_back")),
+        "review_status": review.status if review else "pending",
+        "reviewed_by": review.reviewed_by if review else None,
+        "reviewed_at": review.reviewed_at.isoformat() if review and review.reviewed_at else None,
+        "notes": review.notes if review else None}
+
+@app.get("/admin/scholarship-review/document/{document_id}")
+def admin_scholarship_document(document_id: int, admin: str = Depends(current_admin), db: Session = Depends(get_db)):
+    row = db.query(ScholarshipDocument).filter_by(id=document_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Documento no encontrado")
+    if SCHOLARSHIP_DOCUMENT_DIR is None:
+        raise HTTPException(status_code=503, detail="Almacenamiento privado no configurado")
+    path = SCHOLARSHIP_DOCUMENT_DIR / row.stored_name
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="El archivo no está disponible")
+    return FileResponse(path, media_type=row.content_type, filename=row.original_name)
+
+@app.post("/admin/scholarship-review/decision")
+def admin_scholarship_decision(body: dict, admin: str = Depends(current_admin), db: Session = Depends(get_db)):
+    decision = str(body.get("decision", "")).lower()
+    if decision not in ("approved", "rejected"):
+        raise HTTPException(status_code=400, detail="Decisión no válida")
+    candidate = db.query(Candidate).filter(
+        (Candidate.username == "1022925238") | (Candidate.display_name.ilike("%MARGITH DAYAN%"))
+    ).first()
+    if not candidate:
+        raise HTTPException(status_code=404, detail="No se encontró el expediente")
+    rows = db.query(ScholarshipDocument).filter_by(candidate_id=candidate.id).all()
+    required = ("selfie", "id_front", "id_back")
+    latest = {}
+    for row in rows:
+        if row.document_type not in latest:
+            latest[row.document_type] = row
+    if not all(k in latest for k in required) or not all(latest[k].consent_confirmed for k in required):
+        raise HTTPException(status_code=409, detail="No se puede validar: faltan documentos o autorización")
+    review = db.query(ScholarshipReview).filter_by(candidate_id=candidate.id).first()
+    if not review:
+        review = ScholarshipReview(candidate_id=candidate.id)
+        db.add(review)
+    review.status = decision
+    review.reviewed_by = admin
+    review.reviewed_at = datetime.now(timezone.utc)
+    review.notes = str(body.get("notes", ""))[:1000] or None
+    db.commit()
+    return {"status": review.status, "reviewed_by": review.reviewed_by, "reviewed_at": review.reviewed_at.isoformat()}
+
 @app.get("/scholarship-documents")
 def get_scholarship_documents(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
     scholarship_candidate(candidate)
@@ -277,6 +350,7 @@ def get_scholarship_documents(candidate: Candidate = Depends(current_candidate),
         "documents_complete": documents_complete,
         "consent_confirmed": consent_confirmed,
         "process_status": "documents_received_pending_review" if documents_complete and consent_confirmed else "documents_incomplete",
+        "review_status": (db.query(ScholarshipReview).filter_by(candidate_id=candidate.id).first().status if db.query(ScholarshipReview).filter_by(candidate_id=candidate.id).first() else "pending"),
         "upload_enabled": SCHOLARSHIP_DOCUMENT_DIR is not None and bool(PRIVACY_POLICY_URL),
         "privacy_policy_url": PRIVACY_POLICY_URL or None,
         "privacy_notice": "Los archivos se guardan en almacenamiento privado de la plataforma y no se envían a la universidad desde este sistema."
