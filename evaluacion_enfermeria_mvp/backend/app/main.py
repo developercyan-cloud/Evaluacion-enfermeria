@@ -1,7 +1,7 @@
-import json, os, io, random
+import json, os, io, random, uuid
 from pathlib import Path
 from datetime import datetime, timezone
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
@@ -12,7 +12,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
 
 from .database import Base, engine, get_db
-from .models import Candidate, Attempt, Answer, ProfileDecision, ScholarshipSpin, ScholarshipApplication
+from .models import Candidate, Attempt, Answer, ProfileDecision, ScholarshipSpin, ScholarshipApplication, ScholarshipDocument
 from .schemas import LoginInput, SaveAnswer, ProfileDecisionInput
 from .security import hash_password, verify_password, create_token, current_candidate
 
@@ -137,6 +137,14 @@ def get_scholarship_application(candidate: Candidate = Depends(current_candidate
         raise HTTPException(status_code=404, detail="No encontramos un beneficio promocional guardado para esta cuenta")
     row = db.query(ScholarshipApplication).filter_by(candidate_id=candidate.id).first()
     return {
+        "candidate_name": candidate.display_name,
+        "document_number": candidate.username,
+        "institution": "Universidad de La Sabana",
+        "program": "Pregrado Medicina (MEDICUS)",
+        "modality": "Modo Alterno",
+        "duration_semesters": 12,
+        "semester_value_cop": 37690000,
+        "discount_percentage": 40,
         "started": bool(row),
         "percentage": spin.percentage,
         "status": row.status if row else "not_started",
@@ -166,6 +174,85 @@ def start_scholarship_application(candidate: Candidate = Depends(current_candida
         "official_award": False,
         "message": "El proceso quedó iniciado en esta plataforma. Aún no se ha enviado ni aprobado una beca ante una institución."
     }
+
+
+SCHOLARSHIP_DOCUMENT_DIR = Path(os.getenv("PRIVATE_DOCUMENTS_DIR", "/data/private_documents"))
+SCHOLARSHIP_DOCUMENT_TYPES = {"selfie", "id_front", "id_back"}
+MAX_SCHOLARSHIP_FILE_BYTES = 8 * 1024 * 1024
+
+def scholarship_candidate(candidate):
+    if candidate.username != "1022925238" and "MARGITH DAYAN" not in candidate.display_name.upper():
+        raise HTTPException(status_code=403, detail="Esta opción no está habilitada para esta cuenta")
+
+def document_image_type(data: bytes):
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg", ".jpg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png", ".png"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp", ".webp"
+    return None, None
+
+@app.get("/scholarship-documents")
+def get_scholarship_documents(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    scholarship_candidate(candidate)
+    rows = db.query(ScholarshipDocument).filter_by(candidate_id=candidate.id).order_by(ScholarshipDocument.uploaded_at.desc()).all()
+    latest = {}
+    for row in rows:
+        if row.document_type not in latest:
+            latest[row.document_type] = {"uploaded": True, "status": row.status, "uploaded_at": row.uploaded_at.isoformat(), "original_name": row.original_name}
+    return {
+        "candidate_name": candidate.display_name,
+        "document_number": candidate.username,
+        "program": "Pregrado Medicina (MEDICUS)",
+        "institution": "Universidad de La Sabana",
+        "modality": "Modo Alterno",
+        "duration_semesters": 12,
+        "semester_value_cop": 37690000,
+        "discount_percentage": 40,
+        "documents": {
+            "selfie": latest.get("selfie", {"uploaded": False, "status": "missing"}),
+            "id_front": latest.get("id_front", {"uploaded": False, "status": "missing"}),
+            "id_back": latest.get("id_back", {"uploaded": False, "status": "missing"})
+        },
+        "privacy_notice": "Los archivos se guardan en almacenamiento privado de la plataforma y no se envían a la universidad desde este sistema."
+    }
+
+@app.post("/scholarship-documents/{document_type}")
+async def upload_scholarship_document(
+    document_type: str,
+    file: UploadFile = File(...),
+    consent: str = Form(...),
+    candidate: Candidate = Depends(current_candidate),
+    db: Session = Depends(get_db)
+):
+    scholarship_candidate(candidate)
+    if document_type not in SCHOLARSHIP_DOCUMENT_TYPES:
+        raise HTTPException(status_code=404, detail="Tipo de documento no válido")
+    if consent.lower() not in ("true", "1", "yes", "si", "sí"):
+        raise HTTPException(status_code=400, detail="Debes aceptar el aviso de tratamiento de datos para continuar")
+    data = await file.read(MAX_SCHOLARSHIP_FILE_BYTES + 1)
+    if not data or len(data) > MAX_SCHOLARSHIP_FILE_BYTES:
+        raise HTTPException(status_code=413, detail="El archivo debe pesar máximo 8 MB")
+    detected_type, extension = document_image_type(data)
+    if not detected_type:
+        raise HTTPException(status_code=415, detail="Formato no válido. Sube una imagen JPG, PNG o WEBP")
+    safe_original = Path(file.filename or "documento").name[:240]
+    stored_name = f"{candidate.id}_{document_type}_{uuid.uuid4().hex}{extension}"
+    try:
+        SCHOLARSHIP_DOCUMENT_DIR.mkdir(parents=True, exist_ok=True)
+        with (SCHOLARSHIP_DOCUMENT_DIR / stored_name).open("xb") as output:
+            output.write(data)
+    except OSError:
+        raise HTTPException(status_code=503, detail="El almacenamiento privado no está disponible. Inténtalo más tarde.")
+    row = ScholarshipDocument(candidate_id=candidate.id, document_type=document_type, stored_name=stored_name,
+        original_name=safe_original, content_type=detected_type, size_bytes=len(data),
+        status="awaiting_review", consent_confirmed=True)
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {"uploaded": True, "document_type": document_type, "status": row.status,
+        "uploaded_at": row.uploaded_at.isoformat(), "message": "Archivo recibido de forma privada y pendiente de revisión."}
 
 @app.get("/exam")
 def exam(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
