@@ -14,3 +14,16 @@
 .resume-scholarship{display:block;width:100%;margin-top:10px;background:#eaf5ee;color:#14743c;border:1px solid #cde7d5;padding:14px;border-radius:10px;font-weight:800}.resume-scholarship:hover{background:#dff0e5}
 
 .scholarship-instruction{margin:0 0 18px;padding:14px 16px;border:1px solid #cfe5d7;border-radius:12px;background:#f0f8f2;color:#286447;font-size:14px;line-height:1.5}
+
+
+.scholarship-resume-modal{text-align:left}
+.scholarship-resume-modal h2{text-align:center}
+.scholarship-resume-modal>.eyebrow{text-align:center}
+.application-status{margin:16px 0;padding:15px;border:1px solid #dce9e2;border-radius:12px;background:#f6faf7}
+.application-status span{display:block;color:#64776c;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.application-status strong{display:block;margin-top:6px;color:#176b45;font-size:17px}
+.application-status p{margin:7px 0 0;color:#61736a;font-size:13px;line-height:1.45}
+.application-steps{padding:4px 2px}
+.application-steps h3{margin:10px 0;font-size:15px;color:#244a3d}
+.application-steps ol{padding-left:22px;margin:8px 0;color:#53675d;font-size:13px;line-height:1.55}
+.application-steps li{padding:3px 0}
