@@ -1,9 +1,12 @@
-import json, os, io, random, hmac
+import json, os, io, random, uuid, hmac
+import cv2
+import numpy as np
+from PIL import Image, UnidentifiedImageError
 from pathlib import Path
 from datetime import datetime, timezone
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, FileResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import inspect, text
 from reportlab.lib.pagesizes import letter
@@ -13,7 +16,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
 
 from .database import Base, engine, get_db
-from .models import Candidate, Attempt, Answer, ProfileDecision, ScholarshipSpin
+from .models import Candidate, Attempt, Answer, ProfileDecision, ScholarshipSpin, ScholarshipApplication, ScholarshipDocument, ScholarshipReview, ScholarshipPayment
 from .schemas import LoginInput, SaveAnswer, ProfileDecisionInput
 from .security import hash_password, verify_password, create_token, current_candidate, create_admin_token, current_admin
 
@@ -31,26 +34,6 @@ with engine.begin() as connection:
                 "ALTER TABLE scholarship_documents "
                 "ADD COLUMN consent_confirmed BOOLEAN NOT NULL DEFAULT FALSE"
             ))
-# One-time transition cleanup: remove scholarship application records and private uploads.
-# Keep scholarship_spins untouched so each candidate retains their awarded percentage.
-_private_dir = Path(os.getenv("PRIVATE_DOCUMENTS_DIR", "").strip()) if os.getenv("PRIVATE_DOCUMENTS_DIR", "").strip() else None
-with engine.begin() as connection:
-    existing_tables = set(inspect(connection).get_table_names())
-    for table in ("scholarship_payments", "scholarship_documents"):
-        if table in existing_tables and _private_dir is not None:
-            for row in connection.execute(text(f"SELECT stored_name FROM {table}")).mappings():
-                filename = row.get("stored_name")
-                if filename:
-                    candidate_file = (_private_dir / Path(filename).name).resolve()
-                    if candidate_file.parent == _private_dir.resolve() and candidate_file.is_file():
-                        try:
-                            candidate_file.unlink()
-                        except OSError as exc:
-                            print(f"SCHOLARSHIP_FILE_CLEANUP_WARNING: {type(exc).__name__}", flush=True)
-    for table in ("scholarship_payments", "scholarship_documents", "scholarship_reviews", "scholarship_applications"):
-        if table in existing_tables:
-            connection.execute(text(f"DELETE FROM {table}"))
-
 app = FastAPI(title="Evaluación privada de enfermería", version="1.0.0")
 
 origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if x.strip()]
@@ -171,6 +154,322 @@ def scholarship_spin(candidate: Candidate = Depends(current_candidate), db: Sess
         db.refresh(row)
     return {"saved": True, "percentage": row.percentage}
 
+
+@app.get("/scholarship-application")
+def get_scholarship_application(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    if candidate.username != "1022925238" and "MARGITH DAYAN" not in candidate.display_name.upper():
+        raise HTTPException(status_code=403, detail="Esta opción no está habilitada para esta cuenta")
+    spin = db.query(ScholarshipSpin).filter_by(candidate_id=candidate.id).first()
+    if not spin or spin.percentage not in (40, 60):
+        raise HTTPException(status_code=404, detail="No encontramos un beneficio promocional guardado para esta cuenta")
+    row = db.query(ScholarshipApplication).filter_by(candidate_id=candidate.id).first()
+    return {
+        "candidate_name": candidate.display_name,
+        "document_number": candidate.username,
+        "institution": "Universidad de La Sabana",
+        "program": "Pregrado Medicina (MEDICUS)",
+        "modality": "Modo Alterno",
+        "duration_semesters": 12,
+        "semester_value_cop": 37690000,
+        "discount_percentage": 40,
+        "started": bool(row),
+        "percentage": spin.percentage,
+        "status": row.status if row else "not_started",
+        "started_at": row.started_at.isoformat() if row else None,
+        "updated_at": row.updated_at.isoformat() if row else None,
+        "official_award": False
+    }
+
+@app.post("/scholarship-application")
+def start_scholarship_application(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    if candidate.username != "1022925238" and "MARGITH DAYAN" not in candidate.display_name.upper():
+        raise HTTPException(status_code=403, detail="Esta opción no está habilitada para esta cuenta")
+    spin = db.query(ScholarshipSpin).filter_by(candidate_id=candidate.id).first()
+    if not spin or spin.percentage not in (40, 60):
+        raise HTTPException(status_code=404, detail="No encontramos un beneficio promocional guardado para esta cuenta")
+    review = db.query(ScholarshipReview).filter_by(candidate_id=candidate.id).first()
+    if not review or review.status != "approved":
+        raise HTTPException(status_code=403, detail="Tu expediente está pendiente de validación administrativa. No puedes continuar todavía.")
+    row = db.query(ScholarshipApplication).filter_by(candidate_id=candidate.id).first()
+    if not row:
+        row = ScholarshipApplication(candidate_id=candidate.id, percentage=spin.percentage, status="in_progress")
+        db.add(row)
+        db.commit()
+        db.refresh(row)
+    return {
+        "started": True,
+        "percentage": row.percentage,
+        "status": row.status,
+        "started_at": row.started_at.isoformat(),
+        "official_award": False,
+        "message": "El proceso quedó iniciado en esta plataforma. Aún no se ha enviado ni aprobado una beca ante una institución."
+    }
+
+
+PRIVATE_DOCUMENTS_DIR = os.getenv("PRIVATE_DOCUMENTS_DIR", "").strip()
+PRIVACY_POLICY_URL = os.getenv("PRIVACY_POLICY_URL", "").strip()
+SCHOLARSHIP_DOCUMENT_DIR = Path(PRIVATE_DOCUMENTS_DIR) if PRIVATE_DOCUMENTS_DIR else None
+SCHOLARSHIP_DOCUMENT_TYPES = {"selfie", "id_front", "id_back"}
+MAX_SCHOLARSHIP_FILE_BYTES = 8 * 1024 * 1024
+
+def scholarship_candidate(candidate):
+    if candidate.username != "1022925238" and "MARGITH DAYAN" not in candidate.display_name.upper():
+        raise HTTPException(status_code=403, detail="Esta opción no está habilitada para esta cuenta")
+
+def document_image_type(data: bytes):
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg", ".jpg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png", ".png"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp", ".webp"
+    return None, None
+
+def validate_scholarship_image(data: bytes, document_type: str):
+    """Inspect decoded image content; never trust filename or browser MIME."""
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            image.verify()
+        with Image.open(io.BytesIO(data)) as image:
+            image = image.convert("RGB")
+            width, height = image.size
+            if width < 320 or height < 320:
+                raise HTTPException(status_code=422, detail="La imagen tiene muy poca resolución. Toma una foto más nítida y cercana.")
+            frame = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
+            if frame is None:
+                raise HTTPException(status_code=415, detail="No se pudo leer la imagen. Vuelve a tomar la fotografía.")
+            if document_type == "selfie":
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+                detector = cv2.CascadeClassifier(cascade_path)
+                faces = detector.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(70, 70))
+                if len(faces) == 0:
+                    raise HTTPException(status_code=422, detail="No detectamos un rostro en el selfie. Sube una foto frontal, con el rostro descubierto y buena iluminación.")
+                if len(faces) > 1:
+                    raise HTTPException(status_code=422, detail="El selfie debe mostrar únicamente a la persona titular.")
+                x, y, w, h = faces[0]
+                if w < 90 or h < 90:
+                    raise HTTPException(status_code=422, detail="El rostro aparece demasiado pequeño. Acércate a la cámara y vuelve a tomar el selfie.")
+            else:
+                ratio = width / height
+                if width < 600 or height < 350 or not 1.20 <= ratio <= 2.10:
+                    raise HTTPException(status_code=422, detail="El archivo no parece una fotografía de una cédula o tarjeta de identidad. Sube la cara completa, en horizontal y sin recortar.")
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                if float(np.std(gray)) < 12:
+                    raise HTTPException(status_code=422, detail="La imagen del documento está demasiado oscura o borrosa. Toma otra fotografía con buena iluminación.")
+    except (UnidentifiedImageError, OSError, cv2.error):
+        raise HTTPException(status_code=415, detail="El archivo no es una imagen válida. Sube una fotografía JPG, PNG o WEBP.")
+
+@app.get("/admin/scholarship-review")
+def admin_scholarship_review(admin: str = Depends(current_admin), db: Session = Depends(get_db)):
+    candidate = db.query(Candidate).filter(
+        (Candidate.username == "1022925238") | (Candidate.display_name.ilike("%MARGITH DAYAN%"))
+    ).first()
+    if not candidate:
+        raise HTTPException(status_code=404, detail="No se encontró el expediente")
+    rows = db.query(ScholarshipDocument).filter_by(candidate_id=candidate.id).order_by(ScholarshipDocument.uploaded_at.desc()).all()
+    latest = {}
+    for row in rows:
+        if row.document_type not in latest:
+            latest[row.document_type] = {"id": row.id, "type": row.document_type, "name": row.original_name, "uploaded_at": row.uploaded_at.isoformat(), "status": row.status}
+    review = db.query(ScholarshipReview).filter_by(candidate_id=candidate.id).first()
+    payment = db.query(ScholarshipPayment).filter_by(candidate_id=candidate.id).first()
+    return {"candidate_name": candidate.display_name, "document_number": candidate.username,
+        "documents": [latest[k] for k in ("selfie", "id_front", "id_back") if k in latest],
+        "documents_complete": all(k in latest for k in ("selfie", "id_front", "id_back")),
+        "consent_confirmed": bool(rows) and all(next((x for x in rows if x.document_type == k), None) and next(x for x in rows if x.document_type == k).consent_confirmed for k in ("selfie", "id_front", "id_back")),
+        "review_status": review.status if review else "pending",
+        "reviewed_by": review.reviewed_by if review else None,
+        "reviewed_at": review.reviewed_at.isoformat() if review and review.reviewed_at else None,
+        "notes": review.notes if review else None, "payment": ({"id": payment.id, "name": payment.original_name, "status": payment.status, "uploaded_at": payment.uploaded_at.isoformat(), "reviewed_by": payment.reviewed_by, "reviewed_at": payment.reviewed_at.isoformat() if payment.reviewed_at else None, "notes": payment.notes} if payment else None)}
+
+@app.get("/admin/scholarship-review/document/{document_id}")
+def admin_scholarship_document(document_id: int, admin: str = Depends(current_admin), db: Session = Depends(get_db)):
+    row = db.query(ScholarshipDocument).filter_by(id=document_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Documento no encontrado")
+    if SCHOLARSHIP_DOCUMENT_DIR is None:
+        raise HTTPException(status_code=503, detail="Almacenamiento privado no configurado")
+    path = SCHOLARSHIP_DOCUMENT_DIR / row.stored_name
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="El archivo no está disponible")
+    return FileResponse(path, media_type=row.content_type, filename=row.original_name)
+
+@app.get("/admin/scholarship-payment/document")
+def admin_scholarship_payment_document(admin: str = Depends(current_admin), db: Session = Depends(get_db)):
+    candidate = db.query(Candidate).filter((Candidate.username == "1022925238") | (Candidate.display_name.ilike("%MARGITH DAYAN%"))).first()
+    payment = db.query(ScholarshipPayment).filter_by(candidate_id=candidate.id).first() if candidate else None
+    if not payment: raise HTTPException(status_code=404, detail="No hay comprobante de pago")
+    if SCHOLARSHIP_DOCUMENT_DIR is None: raise HTTPException(status_code=503, detail="Almacenamiento privado no configurado")
+    path = SCHOLARSHIP_DOCUMENT_DIR / payment.stored_name
+    if not path.is_file(): raise HTTPException(status_code=404, detail="El comprobante no está disponible")
+    return FileResponse(path, media_type=payment.content_type, filename=payment.original_name)
+
+@app.get("/scholarship-payment")
+def get_scholarship_payment(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    scholarship_candidate(candidate)
+    spin = db.query(ScholarshipSpin).filter_by(candidate_id=candidate.id).first()
+    application = db.query(ScholarshipApplication).filter_by(candidate_id=candidate.id).first()
+    review = db.query(ScholarshipReview).filter_by(candidate_id=candidate.id).first()
+    payment = db.query(ScholarshipPayment).filter_by(candidate_id=candidate.id).first()
+    if not application or not review or review.status != "approved":
+        raise HTTPException(status_code=403, detail="La validación documental debe estar aprobada antes de pasar a pagos.")
+    percentage = spin.percentage if spin else 40
+    original = 37690000
+    discount = round(original * percentage / 100)
+    return {"institution": "Universidad de La Sabana", "program": "Pregrado Medicina (MEDICUS)", "modality": "Modo Alterno", "duration_semesters": 12, "percentage": percentage, "semester_value_cop": original, "discount_value_cop": discount, "final_value_cop": original-discount, "application_status": application.status, "payment": ({"id": payment.id, "name": payment.original_name, "status": payment.status, "uploaded_at": payment.uploaded_at.isoformat(), "reviewed_at": payment.reviewed_at.isoformat() if payment.reviewed_at else None, "notes": payment.notes} if payment else None), "enrollment_status": "formalized" if payment and payment.status == "approved" else "pending"}
+
+@app.post("/scholarship-payment")
+async def upload_scholarship_payment(file: UploadFile = File(...), candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    scholarship_candidate(candidate)
+    review = db.query(ScholarshipReview).filter_by(candidate_id=candidate.id).first()
+    application = db.query(ScholarshipApplication).filter_by(candidate_id=candidate.id).first()
+    if not review or review.status != "approved" or not application:
+        raise HTTPException(status_code=403, detail="Primero debe aprobarse la validación documental.")
+    if SCHOLARSHIP_DOCUMENT_DIR is None: raise HTTPException(status_code=503, detail="Almacenamiento privado no configurado.")
+    data = await file.read(8 * 1024 * 1024 + 1)
+    if not data or len(data) > 8 * 1024 * 1024: raise HTTPException(status_code=413, detail="El comprobante debe pesar máximo 8 MB.")
+    if data.startswith(b"%PDF-"): content_type, extension = "application/pdf", ".pdf"
+    elif data.startswith(b"\xff\xd8\xff"): content_type, extension = "image/jpeg", ".jpg"
+    elif data.startswith(b"\x89PNG\r\n\x1a\n"): content_type, extension = "image/png", ".png"
+    elif len(data)>=12 and data[:4]==b"RIFF" and data[8:12]==b"WEBP": content_type, extension = "image/webp", ".webp"
+    else: raise HTTPException(status_code=415, detail="Adjunta un comprobante PDF, JPG, PNG o WEBP.")
+    stored_name = f"{candidate.id}_payment_{uuid.uuid4().hex}{extension}"
+    try:
+        SCHOLARSHIP_DOCUMENT_DIR.mkdir(parents=True, exist_ok=True)
+        with (SCHOLARSHIP_DOCUMENT_DIR / stored_name).open("xb") as output: output.write(data)
+    except OSError: raise HTTPException(status_code=503, detail="El almacenamiento privado no está disponible.")
+    payment = db.query(ScholarshipPayment).filter_by(candidate_id=candidate.id).first()
+    if payment and payment.status == "approved": raise HTTPException(status_code=409, detail="El pago ya fue aprobado y la matrícula está formalizada.")
+    values = {"stored_name": stored_name, "original_name": Path(file.filename or "comprobante").name[:240], "content_type": content_type, "size_bytes": len(data), "status": "pending", "uploaded_at": datetime.now(timezone.utc), "reviewed_by": None, "reviewed_at": None, "notes": None}
+    if payment:
+        for key, value in values.items(): setattr(payment, key, value)
+    else:
+        payment = ScholarshipPayment(candidate_id=candidate.id, **values)
+        db.add(payment)
+    application.status = "payment_pending"
+    db.commit()
+    return {"uploaded": True, "status": "pending", "message": "Comprobante recibido. La matrícula espera aprobación administrativa."}
+
+@app.post("/admin/scholarship-payment/decision")
+def admin_scholarship_payment_decision(body: dict, admin: str = Depends(current_admin), db: Session = Depends(get_db)):
+    decision = str(body.get("decision", "")).lower()
+    if decision not in ("approved", "rejected"): raise HTTPException(status_code=400, detail="Decisión no válida.")
+    candidate = db.query(Candidate).filter((Candidate.username == "1022925238") | (Candidate.display_name.ilike("%MARGITH DAYAN%"))).first()
+    payment = db.query(ScholarshipPayment).filter_by(candidate_id=candidate.id).first() if candidate else None
+    if not payment: raise HTTPException(status_code=404, detail="No hay comprobante para revisar.")
+    payment.status = decision
+    payment.reviewed_by = admin
+    payment.reviewed_at = datetime.now(timezone.utc)
+    payment.notes = str(body.get("notes", ""))[:1000] or None
+    application = db.query(ScholarshipApplication).filter_by(candidate_id=candidate.id).first()
+    if application: application.status = "enrollment_formalized" if decision == "approved" else "payment_rejected"
+    db.commit()
+    return {"status": decision, "enrollment_status": "formalized" if decision == "approved" else "not_formalized", "reviewed_by": admin, "reviewed_at": payment.reviewed_at.isoformat()}
+
+@app.post("/admin/scholarship-review/decision")
+def admin_scholarship_decision(body: dict, admin: str = Depends(current_admin), db: Session = Depends(get_db)):
+    decision = str(body.get("decision", "")).lower()
+    if decision not in ("approved", "rejected"):
+        raise HTTPException(status_code=400, detail="Decisión no válida")
+    candidate = db.query(Candidate).filter(
+        (Candidate.username == "1022925238") | (Candidate.display_name.ilike("%MARGITH DAYAN%"))
+    ).first()
+    if not candidate:
+        raise HTTPException(status_code=404, detail="No se encontró el expediente")
+    rows = db.query(ScholarshipDocument).filter_by(candidate_id=candidate.id).order_by(ScholarshipDocument.uploaded_at.desc()).all()
+    required = ("selfie", "id_front", "id_back")
+    latest = {}
+    for row in rows:
+        if row.document_type not in latest:
+            latest[row.document_type] = row
+    if not all(k in latest for k in required) or not all(latest[k].consent_confirmed for k in required):
+        raise HTTPException(status_code=409, detail="No se puede validar: faltan documentos o autorización")
+    review = db.query(ScholarshipReview).filter_by(candidate_id=candidate.id).first()
+    if not review:
+        review = ScholarshipReview(candidate_id=candidate.id)
+        db.add(review)
+    review.status = decision
+    review.reviewed_by = admin
+    review.reviewed_at = datetime.now(timezone.utc)
+    review.notes = str(body.get("notes", ""))[:1000] or None
+    db.commit()
+    return {"status": review.status, "reviewed_by": review.reviewed_by, "reviewed_at": review.reviewed_at.isoformat()}
+
+@app.get("/scholarship-documents")
+def get_scholarship_documents(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
+    scholarship_candidate(candidate)
+    rows = db.query(ScholarshipDocument).filter_by(candidate_id=candidate.id).order_by(ScholarshipDocument.uploaded_at.desc()).all()
+    latest = {}
+    latest_rows = {}
+    for row in rows:
+        if row.document_type not in latest:
+            latest[row.document_type] = {"uploaded": True, "status": row.status, "uploaded_at": row.uploaded_at.isoformat(), "original_name": row.original_name}
+            latest_rows[row.document_type] = row
+    required_types = ("selfie", "id_front", "id_back")
+    documents_complete = all(latest.get(kind, {}).get("uploaded", False) for kind in required_types)
+    consent_confirmed = documents_complete and all(latest_rows[kind].consent_confirmed for kind in required_types)
+    return {
+        "candidate_name": candidate.display_name,
+        "document_number": candidate.username,
+        "program": "Pregrado Medicina (MEDICUS)",
+        "institution": "Universidad de La Sabana",
+        "modality": "Modo Alterno",
+        "duration_semesters": 12,
+        "semester_value_cop": 37690000,
+        "discount_percentage": 40,
+        "documents": {
+            "selfie": latest.get("selfie", {"uploaded": False, "status": "missing"}),
+            "id_front": latest.get("id_front", {"uploaded": False, "status": "missing"}),
+            "id_back": latest.get("id_back", {"uploaded": False, "status": "missing"})
+        },
+        "documents_complete": documents_complete,
+        "consent_confirmed": consent_confirmed,
+        "process_status": "documents_received_pending_review" if documents_complete and consent_confirmed else "documents_incomplete",
+        "review_status": (db.query(ScholarshipReview).filter_by(candidate_id=candidate.id).first().status if db.query(ScholarshipReview).filter_by(candidate_id=candidate.id).first() else "pending"),
+        "upload_enabled": SCHOLARSHIP_DOCUMENT_DIR is not None and bool(PRIVACY_POLICY_URL),
+        "privacy_policy_url": PRIVACY_POLICY_URL or None,
+        "privacy_notice": "Los archivos se guardan en almacenamiento privado de la plataforma y no se envían a la universidad desde este sistema."
+    }
+
+@app.post("/scholarship-documents/{document_type}")
+async def upload_scholarship_document(
+    document_type: str,
+    file: UploadFile = File(...),
+    consent: str = Form(...),
+    candidate: Candidate = Depends(current_candidate),
+    db: Session = Depends(get_db)
+):
+    scholarship_candidate(candidate)
+    if document_type not in SCHOLARSHIP_DOCUMENT_TYPES:
+        raise HTTPException(status_code=404, detail="Tipo de documento no válido")
+    if consent.lower() not in ("true", "1", "yes", "si", "sí"):
+        raise HTTPException(status_code=400, detail="Debes aceptar el aviso de tratamiento de datos para continuar")
+    data = await file.read(MAX_SCHOLARSHIP_FILE_BYTES + 1)
+    if not data or len(data) > MAX_SCHOLARSHIP_FILE_BYTES:
+        raise HTTPException(status_code=413, detail="El archivo debe pesar máximo 8 MB")
+    detected_type, extension = document_image_type(data)
+    if not detected_type:
+        raise HTTPException(status_code=415, detail="Formato no válido. Sube una imagen JPG, PNG o WEBP.")
+    validate_scholarship_image(data, document_type)
+    if SCHOLARSHIP_DOCUMENT_DIR is None or not PRIVACY_POLICY_URL:
+        raise HTTPException(status_code=503, detail="Configura el almacenamiento privado persistente y la política de tratamiento de datos antes de recibir documentos.")
+    safe_original = Path(file.filename or "documento").name[:240]
+    stored_name = f"{candidate.id}_{document_type}_{uuid.uuid4().hex}{extension}"
+    try:
+        SCHOLARSHIP_DOCUMENT_DIR.mkdir(parents=True, exist_ok=True)
+        with (SCHOLARSHIP_DOCUMENT_DIR / stored_name).open("xb") as output:
+            output.write(data)
+    except OSError:
+        raise HTTPException(status_code=503, detail="El almacenamiento privado no está disponible. Inténtalo más tarde.")
+    row = ScholarshipDocument(candidate_id=candidate.id, document_type=document_type, stored_name=stored_name,
+        original_name=safe_original, content_type=detected_type, size_bytes=len(data),
+        status="awaiting_review", consent_confirmed=True)
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {"uploaded": True, "document_type": document_type, "status": row.status,
+        "uploaded_at": row.uploaded_at.isoformat(), "message": "Archivo recibido de forma privada y pendiente de revisión."}
 
 @app.get("/exam")
 def exam(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
