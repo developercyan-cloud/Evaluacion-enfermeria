@@ -12,7 +12,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
 
 from .database import Base, engine, get_db
-from .models import Candidate, Attempt, Answer, ProfileDecision, ScholarshipSpin
+from .models import Candidate, Attempt, Answer, ProfileDecision, ScholarshipSpin, ScholarshipApplication
 from .schemas import LoginInput, SaveAnswer, ProfileDecisionInput
 from .security import hash_password, verify_password, create_token, current_candidate
 
