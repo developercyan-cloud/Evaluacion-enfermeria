@@ -271,32 +271,9 @@ if(result?.submitted||exam.submitted)return (
 <button className="primary" onClick={pdf}>Descargar PDF individual</button>
 {isProfileAccount&&<button className="resume-scholarship" onClick={reopenOpenQuestions}>Completar las 25 respuestas abiertas pendientes</button>}
 
-<button className="resume-scholarship" onClick={async()=>{try{const latest=await request('/exam',{headers:headers()});
-const saved=latest.scholarship_percentage;
-if(saved===40||saved===60){setScholarshipPercentage(saved);
-setScholarshipResumeOpen(true);}else{setError('No encontramos un porcentaje guardado para esta cuenta.');}}catch(e){setError(e.message);}}}>Retomar beca</button>
-
 <button className="quiet" onClick={logout}>Cerrar sesión</button>
 </section>
-{scholarshipResumeOpen&&
-<div className="modal-backdrop">
-<section className="scholarship-modal" role="dialog" aria-modal="true">
-<p className="eyebrow">TU RESULTADO GUARDADO</p>
-
-<h2>Retomar proceso de beca</h2>
-
-<div className="prize-result">
-<strong>Beca del {scholarshipPercentage}%</strong>
-
-<small>Este porcentaje promocional quedó guardado en tu cuenta. Podrás continuar con el proceso de aplicación a la beca.</small>
-</div>
-
-<p className="modal-disclaimer">Esta experiencia es promocional y es aplicable por tu rendimiento.</p>
-
-<button className="spin-button" onClick={()=>setScholarshipResumeOpen(false)}>Continuar</button>
-</section>
-</div>
-}</main>
+</main>
 );
 return (
 <main className="wrap">
@@ -320,7 +297,7 @@ return (
 <div className="bar"><i style={{width:`${totalAnswered/175*100}%`}}/></div>
 </section>
 
-<div className="scholarship-instruction">Tu beneficio promocional quedó guardado. Una vez completes y envíes la evaluación, podrás continuar con el proceso de aplicación a la beca.</div>
+{[40,60].includes(scholarshipPercentage)&&<div className="scholarship-instruction">Porcentaje obtenido: <strong>{scholarshipPercentage}%</strong></div>}
 
 <nav className="tabs">
 <button className={filter==='objective'?'active':''} disabled={exam.open_only_mode} onClick={()=>!exam.open_only_mode&&setFilter('objective')}>Selección múltiple (150) · {exam.open_only_mode?'Bloqueadas':''}</button>
