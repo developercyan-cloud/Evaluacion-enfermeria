@@ -5,6 +5,7 @@ from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
+from sqlalchemy import inspect, text
 from reportlab.lib.pagesizes import letter
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from reportlab.lib import colors
@@ -17,6 +18,19 @@ from .schemas import LoginInput, SaveAnswer, ProfileDecisionInput
 from .security import hash_password, verify_password, create_token, current_candidate
 
 Base.metadata.create_all(bind=engine)
+
+# Safe, idempotent schema repair for databases created before consent_confirmed
+# was added to ScholarshipDocument. This adds only the missing column and
+# preserves every existing row and all candidate evaluation data.
+with engine.begin() as connection:
+    table_names = inspect(connection).get_table_names()
+    if "scholarship_documents" in table_names:
+        existing_columns = {column["name"] for column in inspect(connection).get_columns("scholarship_documents")}
+        if "consent_confirmed" not in existing_columns:
+            connection.execute(text(
+                "ALTER TABLE scholarship_documents "
+                "ADD COLUMN consent_confirmed BOOLEAN NOT NULL DEFAULT FALSE"
+            ))
 app = FastAPI(title="Evaluación privada de enfermería", version="1.0.0")
 
 origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if x.strip()]
