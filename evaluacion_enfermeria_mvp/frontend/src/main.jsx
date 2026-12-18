@@ -228,16 +228,21 @@ if(result?.submitted||exam.submitted)return (
 {scholarshipProcessOpen&&
 <div className="modal-backdrop">
 <section className="scholarship-modal scholarship-dashboard scholarship-process-summary" role="dialog" aria-modal="true" aria-labelledby="scholarship-process-title">
-<p className="eyebrow">PROCESO ACTUALIZADO</p>
-<div className="documents-complete-icon">✓</div>
-<h2 id="scholarship-process-title">Documentación recibida</h2>
-<p className="process-summary-lead">La carga terminó correctamente y tu autorización de tratamiento de datos quedó registrada.</p>
+<p className="eyebrow">SEGUIMIENTO DE TU SOLICITUD</p>
+<h2 id="scholarship-process-title">Resumen de tu proceso de beca</h2>
+<p className="process-summary-lead">Tus archivos y tu autorización están guardados. No necesitas cargarlos otra vez.</p>
+<div className="application-status"><span>Avance documental</span><strong>4 de 4 pasos completados</strong><p>La documentación fue recibida correctamente. La recepción no equivale a una validación de identidad.</p></div>
 <div className="documents-received-list">
-<span>✓ Selfie de la titular</span><span>✓ Documento de identidad — frontal</span><span>✓ Documento de identidad — posterior</span>
+<span>✓ Selfie recibida</span><span>✓ Documento de identidad — frontal</span><span>✓ Documento de identidad — posterior</span><span>✓ Autorización de tratamiento de datos</span>
 </div>
-<div className="application-status"><span>Estado actual</span><strong>Pendiente de revisión</strong><p>Los documentos permanecen guardados de forma privada. No necesitas volver a cargarlos. La recepción no confirma la identidad ni representa una aprobación de la universidad.</p></div>
-<p className="modal-disclaimer">Esta plataforma no ha enviado los archivos a la Universidad de La Sabana. La revisión deberá realizarla una persona autorizada y cualquier beneficio debe ser confirmado por la institución.</p>
-<button type="button" className="spin-button" onClick={()=>{setScholarshipProcessOpen(false);setError('');}}>Cerrar</button>
+<div className="application-steps"><h3>Etapas pendientes</h3><ol>
+<li>{scholarshipDocuments?.review_status==='approved'?'✓ Validación administrativa aprobada':'Pendiente: revisión de selfie y documento de identidad por el administrador.'}</li>
+<li>{scholarshipDocuments?.review_status==='approved'?'Siguiente etapa habilitada.':'Pendiente: confirmación administrativa para desbloquear la continuación.'}</li>
+</ol></div>
+<div className="application-status"><span>Estado de validación</span><strong>{scholarshipDocuments?.review_status==='approved'?'Validación aprobada':scholarshipDocuments?.review_status==='rejected'?'Validación rechazada':'Esperando revisión del administrador'}</strong><p>{scholarshipDocuments?.review_status==='approved'?'El administrador confirmó la revisión de tus datos.':'Por seguridad, no puedes continuar hasta que el administrador revise y confirme tus datos.'}</p></div>
+<p className="modal-disclaimer">Los documentos permanecen almacenados de forma privada y no se han enviado automáticamente a la Universidad de La Sabana. La validación administrativa de identidad no representa una adjudicación oficial de beca.</p>
+<button type="button" className="spin-button" disabled={scholarshipDocuments?.review_status!=='approved'||scholarshipStarting} onClick={startScholarshipApplication}>{scholarshipDocuments?.review_status==='approved'?'Continuar con la solicitud':'Continuar bloqueado hasta validar'}</button>
+<button type="button" className="quiet" onClick={()=>{setScholarshipProcessOpen(false);setError('');}}>Cerrar</button>
 </section>
 </div>
 }
