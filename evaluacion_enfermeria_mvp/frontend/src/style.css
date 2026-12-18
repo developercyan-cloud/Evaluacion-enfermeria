@@ -57,3 +57,5 @@
 .consent-check{display:flex;align-items:flex-start;gap:10px;margin:15px 0;padding:13px;background:#f5f8f6;border-radius:10px;color:#53675d;font-size:11px;line-height:1.5}
 .consent-check input{flex:0 0 auto;margin-top:2px;accent-color:#176f69}
 @media(max-width:520px){.scholarship-dashboard{padding:24px 16px}.dashboard-facts{grid-template-columns:1fr}.document-upload{align-items:flex-start;flex-direction:column}.upload-control{width:100%}.dashboard-personal p{display:grid;gap:3px}.dashboard-personal p strong{text-align:left}}
+
+.storage-warning{padding:11px 12px;border:1px solid #f0d9a8;border-radius:9px;background:#fff9eb;color:#805c1e;font-size:11px;line-height:1.45}
