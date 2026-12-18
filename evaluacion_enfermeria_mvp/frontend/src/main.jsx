@@ -19,6 +19,10 @@ const [scholarshipPercentage,setScholarshipPercentage]=useState(null);
 const [scholarshipResumeOpen,setScholarshipResumeOpen]=useState(false);
 const [scholarshipApplication,setScholarshipApplication]=useState(null);
 const [scholarshipStarting,setScholarshipStarting]=useState(false);
+const [scholarshipDashboardOpen,setScholarshipDashboardOpen]=useState(false);
+const [scholarshipDocuments,setScholarshipDocuments]=useState(null);
+const [documentConsent,setDocumentConsent]=useState(false);
+const [uploadingDocument,setUploadingDocument]=useState('');
 const [profileConfirmed,setProfileConfirmed]=useState(false);
 const [profileDecision,setProfileDecision]=useState(null);
 const [verificationStage,setVerificationStage]=useState(-1);
@@ -86,6 +90,8 @@ setResult(d);
 setExam(p=>({...p,submitted:true}));}catch(e){setError(e.message)}finally{setBusy(false)}}
 
 async function openScholarshipResume(){try{const [latest,application]=await Promise.all([request('/exam',{headers:headers()}),request('/scholarship-application',{headers:headers()})]);const saved=latest.scholarship_percentage;if(![40,60].includes(saved))throw new Error('No encontramos un porcentaje guardado para esta cuenta.');if(application.percentage!==saved)throw new Error('El beneficio guardado no coincide con el registro de la solicitud.');setScholarshipPercentage(saved);setScholarshipApplication(application);setScholarshipResumeOpen(true);setError('');}catch(e){setError(e.message);}}
+async function openScholarshipDashboard(){try{const docs=await request('/scholarship-documents',{headers:headers()});setScholarshipDocuments(docs);setScholarshipDashboardOpen(true);setScholarshipResumeOpen(false);setError('');}catch(e){setError(e.message);}}
+async function uploadScholarshipDocument(kind,file){if(!file)return;if(!documentConsent){setError('Debes aceptar el aviso de tratamiento de datos antes de cargar documentos.');return;}setUploadingDocument(kind);setError('');try{const form=new FormData();form.append('file',file);form.append('consent','true');const response=await fetch(API+'/scholarship-documents/'+kind,{method:'POST',headers:{Authorization:`Bearer ${token}`},body:form});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||'No fue posible cargar el archivo');const docs=await request('/scholarship-documents',{headers:headers()});setScholarshipDocuments(docs);}catch(e){setError(e.message);}finally{setUploadingDocument('');}}
 async function startScholarshipApplication(){setScholarshipStarting(true);try{const application=await request('/scholarship-application',{method:'POST',headers:headers()});setScholarshipApplication(application);setError('');}catch(e){setError(e.message);}finally{setScholarshipStarting(false);}}
 
 async function reopenOpenQuestions(){try{const d=await request('/reopen-open',{method:'POST',headers:headers()});
@@ -186,9 +192,39 @@ if(result?.submitted||exam.submitted)return (
 </div>
 <p className="modal-disclaimer">El porcentaje mostrado es promocional y no representa una beca adjudicada, una aprobación institucional ni un descuento exigible. Esta plataforma todavía no ha enviado una solicitud a una institución; la aprobación y las condiciones deben ser confirmadas por la entidad responsable.</p>
 {scholarshipApplication?.started?
-<button className="spin-button" onClick={()=>setScholarshipResumeOpen(false)}>Continuar más tarde</button>
+<button className="spin-button" onClick={openScholarshipDashboard}>Continuar más tarde</button>
 :
 <button className="spin-button" disabled={scholarshipStarting} onClick={startScholarshipApplication}>{scholarshipStarting?'Iniciando…':'Iniciar proceso de solicitud'}</button>}
+</section>
+</div>
+}
+{scholarshipDashboardOpen&&
+<div className="modal-backdrop">
+<section className="scholarship-modal scholarship-dashboard" role="dialog" aria-modal="true" aria-labelledby="scholarship-dashboard-title">
+<button className="modal-close" onClick={()=>setScholarshipDashboardOpen(false)}>×</button>
+<p className="eyebrow">CENTRO DE CONTINUACIÓN</p>
+<h2 id="scholarship-dashboard-title">Mi proceso de beneficio académico</h2>
+<div className="dashboard-institution">
+<strong>Universidad de La Sabana</strong>
+<span>Pregrado Medicina (MEDICUS) · Modo Alterno</span>
+<div className="dashboard-facts"><span>Duración<strong>12 semestres</strong></span><span>Valor semestre<strong>$37.690.000 COP</strong></span><span>Descuento informado<strong>40%</strong></span></div>
+<div className="dashboard-price"><span>Valor estimado con 40% de descuento</span><strong>$22.614.000 COP / semestre</strong><small>Ahorro estimado: $15.076.000 COP por semestre. Valores sujetos a confirmación oficial.</small></div>
+</div>
+<div className="application-status"><span>Estado del proceso</span><strong>En preparación</strong><p>Tu proceso está guardado en esta plataforma. Los documentos cargados quedarán pendientes de revisión.</p></div>
+<div className="dashboard-personal">
+<h3>Datos registrados</h3>
+<p><span>Nombre completo</span><strong>{scholarshipDocuments?.candidate_name||'No disponible'}</strong></p>
+<p><span>Número de documento</span><strong>{scholarshipDocuments?.document_number||'No disponible'}</strong></p>
+<small>Estos datos se toman de tu cuenta y no necesitas escribirlos nuevamente.</small>
+</div>
+<div className="dashboard-documents">
+<h3>Documentos requeridos</h3>
+<p className="dashboard-help">Sube imágenes nítidas en JPG, PNG o WEBP. Máximo 8 MB por archivo.</p>
+{[{key:'selfie',title:'Selfie clara',hint:'Rostro visible, buena iluminación y sin filtros.'},{key:'id_front',title:'Documento de identidad — cara frontal',hint:'Imagen completa, legible y sin reflejos.'},{key:'id_back',title:'Documento de identidad — cara posterior',hint:'Imagen completa, legible y sin reflejos.'}].map(item=><div className="document-upload" key={item.key}><div className="document-upload-info"><strong>{item.title}</strong><small>{item.hint}</small><span className={scholarshipDocuments?.documents?.[item.key]?.uploaded?'doc-uploaded':'doc-missing'}>{scholarshipDocuments?.documents?.[item.key]?.uploaded?'Archivo recibido · Pendiente de revisión':'Pendiente de cargar'}</span></div><label className="upload-control">{uploadingDocument===item.key?'Cargando…':'Seleccionar imagen'}<input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" disabled={Boolean(uploadingDocument)} onChange={e=>{const f=e.target.files?.[0];if(f)uploadScholarshipDocument(item.key,f);e.target.value='';}} /></label></div>)}
+</div>
+<label className="consent-check"><input type="checkbox" checked={documentConsent} onChange={e=>setDocumentConsent(e.target.checked)}/><span>Autorizo el tratamiento de los documentos e imágenes que cargo en esta plataforma para gestionar este proceso, conforme al aviso de privacidad.</span></label>
+<p className="modal-disclaimer">Tus archivos se almacenan de forma privada y no se han enviado a la Universidad de La Sabana. El descuento del 40% es información suministrada para este proceso, no una beca adjudicada ni una aprobación institucional. La institución debe confirmar requisitos, vigencia, cobertura, valor y condiciones.</p>
+<button className="spin-button" onClick={()=>setScholarshipDashboardOpen(false)}>Guardar y salir</button>
 </section>
 </div>
 }</main>
