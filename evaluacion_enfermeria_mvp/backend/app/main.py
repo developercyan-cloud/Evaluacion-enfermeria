@@ -304,7 +304,7 @@ def admin_scholarship_decision(body: dict, admin: str = Depends(current_admin), 
     ).first()
     if not candidate:
         raise HTTPException(status_code=404, detail="No se encontró el expediente")
-    rows = db.query(ScholarshipDocument).filter_by(candidate_id=candidate.id).all()
+    rows = db.query(ScholarshipDocument).filter_by(candidate_id=candidate.id).order_by(ScholarshipDocument.uploaded_at.desc()).all()
     required = ("selfie", "id_front", "id_back")
     latest = {}
     for row in rows:
