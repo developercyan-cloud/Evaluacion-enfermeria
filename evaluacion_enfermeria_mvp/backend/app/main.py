@@ -171,7 +171,7 @@ def get_scholarship_application(candidate: Candidate = Depends(current_candidate
         "modality": "Modo Alterno",
         "duration_semesters": 12,
         "semester_value_cop": 37690000,
-        "discount_percentage": 40,
+        "discount_percentage": spin.percentage,
         "started": bool(row),
         "percentage": spin.percentage,
         "status": row.status if row else "not_started",
@@ -187,9 +187,6 @@ def start_scholarship_application(candidate: Candidate = Depends(current_candida
     spin = db.query(ScholarshipSpin).filter_by(candidate_id=candidate.id).first()
     if not spin or spin.percentage not in (40, 60):
         raise HTTPException(status_code=404, detail="No encontramos un beneficio promocional guardado para esta cuenta")
-    review = db.query(ScholarshipReview).filter_by(candidate_id=candidate.id).first()
-    if not review or review.status != "approved":
-        raise HTTPException(status_code=403, detail="Tu expediente está pendiente de validación administrativa. No puedes continuar todavía.")
     row = db.query(ScholarshipApplication).filter_by(candidate_id=candidate.id).first()
     if not row:
         row = ScholarshipApplication(candidate_id=candidate.id, percentage=spin.percentage, status="in_progress")
