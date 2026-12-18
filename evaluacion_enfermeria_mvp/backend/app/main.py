@@ -153,9 +153,6 @@ def get_scholarship_application(candidate: Candidate = Depends(current_candidate
     if not spin or spin.percentage not in (40, 60):
         raise HTTPException(status_code=404, detail="No encontramos un beneficio promocional guardado para esta cuenta")
     row = db.query(ScholarshipApplication).filter_by(candidate_id=candidate.id).first()
-    required_types = ("selfie", "id_front", "id_back")
-    documents_complete = all(latest.get(kind, {}).get("uploaded", False) for kind in required_types)
-    consent_confirmed = bool(rows) and all(row.consent_confirmed for row in rows if row.document_type in required_types)
     return {
         "candidate_name": candidate.display_name,
         "document_number": candidate.username,
@@ -258,6 +255,9 @@ def get_scholarship_documents(candidate: Candidate = Depends(current_candidate),
     for row in rows:
         if row.document_type not in latest:
             latest[row.document_type] = {"uploaded": True, "status": row.status, "uploaded_at": row.uploaded_at.isoformat(), "original_name": row.original_name}
+    required_types = ("selfie", "id_front", "id_back")
+    documents_complete = all(latest.get(kind, {}).get("uploaded", False) for kind in required_types)
+    consent_confirmed = documents_complete and all(latest[kind].get("status") is not None for kind in required_types) and all(row.consent_confirmed for row in rows if row.document_type in required_types)
     return {
         "candidate_name": candidate.display_name,
         "document_number": candidate.username,
