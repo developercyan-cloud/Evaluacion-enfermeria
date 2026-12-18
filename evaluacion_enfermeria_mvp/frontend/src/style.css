@@ -27,3 +27,33 @@
 .application-steps h3{margin:10px 0;font-size:15px;color:#244a3d}
 .application-steps ol{padding-left:22px;margin:8px 0;color:#53675d;font-size:13px;line-height:1.55}
 .application-steps li{padding:3px 0}
+
+.scholarship-dashboard{width:min(100%,650px);text-align:left;padding:28px;max-height:94vh}
+.scholarship-dashboard h2{text-align:center}
+.dashboard-institution{padding:17px;border:1px solid #dce9e2;border-radius:13px;background:#f6faf7;display:grid;gap:7px}
+.dashboard-institution>strong{font-size:18px;color:#1b4b3b}
+.dashboard-institution>span{font-size:13px;color:#60736a}
+.dashboard-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+.dashboard-facts span{display:grid;gap:5px;padding:10px;background:#fff;border:1px solid #e6eee9;border-radius:9px;color:#748178;font-size:10px}
+.dashboard-facts strong{font-size:12px;color:#263e34;line-height:1.3}
+.dashboard-price{display:grid;gap:5px;margin-top:7px;padding:13px;border-radius:10px;background:#e9f5ed}
+.dashboard-price span,.dashboard-price small{font-size:11px;color:#587064}
+.dashboard-price strong{font-size:18px;color:#176b45}
+.dashboard-personal,.dashboard-documents{margin:17px 0;padding:15px;border:1px solid #e2eae5;border-radius:12px}
+.dashboard-personal h3,.dashboard-documents h3{margin:0 0 12px;color:#244a3d;font-size:15px}
+.dashboard-personal p{display:flex;justify-content:space-between;gap:12px;margin:8px 0;font-size:12px}
+.dashboard-personal p span{color:#718078}
+.dashboard-personal p strong{text-align:right;color:#2d4138;overflow-wrap:anywhere}
+.dashboard-personal small,.dashboard-help{color:#718078;font-size:11px;line-height:1.45}
+.document-upload{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #edf1ee}
+.document-upload-info{display:grid;gap:4px;min-width:0}
+.document-upload-info strong{font-size:13px;color:#30483c}
+.document-upload-info small{font-size:11px;color:#718078;line-height:1.4}
+.doc-uploaded{font-size:11px;color:#147343;font-weight:750}
+.doc-missing{font-size:11px;color:#a16a19;font-weight:700}
+.upload-control{position:relative;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;padding:10px 12px;background:#eaf5ee;color:#176b45;border:1px solid #cde5d5;border-radius:9px;font-size:11px;font-weight:800;cursor:pointer}
+.upload-control input{position:absolute!important;inset:0;width:100%!important;height:100%;opacity:0;cursor:pointer}
+.upload-control:has(input:disabled){opacity:.55;cursor:wait}
+.consent-check{display:flex;align-items:flex-start;gap:10px;margin:15px 0;padding:13px;background:#f5f8f6;border-radius:10px;color:#53675d;font-size:11px;line-height:1.5}
+.consent-check input{flex:0 0 auto;margin-top:2px;accent-color:#176f69}
+@media(max-width:520px){.scholarship-dashboard{padding:24px 16px}.dashboard-facts{grid-template-columns:1fr}.document-upload{align-items:flex-start;flex-direction:column}.upload-control{width:100%}.dashboard-personal p{display:grid;gap:3px}.dashboard-personal p strong{text-align:left}}
