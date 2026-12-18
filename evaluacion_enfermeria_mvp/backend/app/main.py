@@ -177,6 +177,7 @@ def start_scholarship_application(candidate: Candidate = Depends(current_candida
 
 
 PRIVATE_DOCUMENTS_DIR = os.getenv("PRIVATE_DOCUMENTS_DIR", "").strip()
+PRIVACY_POLICY_URL = os.getenv("PRIVACY_POLICY_URL", "").strip()
 SCHOLARSHIP_DOCUMENT_DIR = Path(PRIVATE_DOCUMENTS_DIR) if PRIVATE_DOCUMENTS_DIR else None
 SCHOLARSHIP_DOCUMENT_TYPES = {"selfie", "id_front", "id_back"}
 MAX_SCHOLARSHIP_FILE_BYTES = 8 * 1024 * 1024
@@ -216,7 +217,8 @@ def get_scholarship_documents(candidate: Candidate = Depends(current_candidate),
             "id_front": latest.get("id_front", {"uploaded": False, "status": "missing"}),
             "id_back": latest.get("id_back", {"uploaded": False, "status": "missing"})
         },
-        "upload_enabled": SCHOLARSHIP_DOCUMENT_DIR is not None,
+        "upload_enabled": SCHOLARSHIP_DOCUMENT_DIR is not None and bool(PRIVACY_POLICY_URL),
+        "privacy_policy_url": PRIVACY_POLICY_URL or None,
         "privacy_notice": "Los archivos se guardan en almacenamiento privado de la plataforma y no se envían a la universidad desde este sistema."
     }
 
@@ -239,8 +241,8 @@ async def upload_scholarship_document(
     detected_type, extension = document_image_type(data)
     if not detected_type:
         raise HTTPException(status_code=415, detail="Formato no válido. Sube una imagen JPG, PNG o WEBP")
-    if SCHOLARSHIP_DOCUMENT_DIR is None:
-        raise HTTPException(status_code=503, detail="El almacenamiento persistente privado aún no está configurado.")
+    if SCHOLARSHIP_DOCUMENT_DIR is None or not PRIVACY_POLICY_URL:
+        raise HTTPException(status_code=503, detail="Configura el almacenamiento privado persistente y la política de tratamiento de datos antes de recibir documentos.")
     safe_original = Path(file.filename or "documento").name[:240]
     stored_name = f"{candidate.id}_{document_type}_{uuid.uuid4().hex}{extension}"
     try:
