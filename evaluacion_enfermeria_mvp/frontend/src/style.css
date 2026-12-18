@@ -74,3 +74,11 @@
 .data-treatment-copy a{color:#176f69;font-weight:750}
 .data-treatment .consent-check{margin:12px 0 0;padding:11px;background:#fff;border:1px solid #e3ece6;border-radius:9px}
 .data-treatment .consent-check input{width:auto}
+
+.documents-complete-panel{margin:18px 0;padding:22px;border:1px solid #cfe5d7;border-radius:14px;background:linear-gradient(180deg,#f2faf4,#fff);text-align:center}
+.documents-complete-icon{width:48px;height:48px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:#e0f2e6;color:#167343;font-size:25px;font-weight:900}
+.documents-complete-panel>.eyebrow{margin:8px 0;color:#167343}
+.documents-complete-panel h3{margin:5px 0 8px;color:#244a3d;font-size:20px}
+.documents-complete-panel>p:not(.eyebrow){color:#60736a;font-size:13px;line-height:1.5}
+.documents-received-list{display:grid;gap:8px;margin:16px 0;text-align:left}
+.documents-received-list span{padding:10px 12px;border:1px solid #e0ece4;border-radius:9px;background:#fff;color:#176b45;font-size:12px;font-weight:750}
