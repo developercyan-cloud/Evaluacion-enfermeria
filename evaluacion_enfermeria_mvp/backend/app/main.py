@@ -1,4 +1,7 @@
 import json, os, io, random, uuid
+import cv2
+import numpy as np
+from PIL import Image, UnidentifiedImageError
 from pathlib import Path
 from datetime import datetime, timezone
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Form
@@ -209,6 +212,41 @@ def document_image_type(data: bytes):
         return "image/webp", ".webp"
     return None, None
 
+def validate_scholarship_image(data: bytes, document_type: str):
+    """Inspect decoded image content; never trust filename or browser MIME."""
+    try:
+        with Image.open(io.BytesIO(data)) as image:
+            image.verify()
+        with Image.open(io.BytesIO(data)) as image:
+            image = image.convert("RGB")
+            width, height = image.size
+            if width < 320 or height < 320:
+                raise HTTPException(status_code=422, detail="La imagen tiene muy poca resolución. Toma una foto más nítida y cercana.")
+            frame = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
+            if frame is None:
+                raise HTTPException(status_code=415, detail="No se pudo leer la imagen. Vuelve a tomar la fotografía.")
+            if document_type == "selfie":
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+                detector = cv2.CascadeClassifier(cascade_path)
+                faces = detector.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5, minSize=(70, 70))
+                if len(faces) == 0:
+                    raise HTTPException(status_code=422, detail="No detectamos un rostro en el selfie. Sube una foto frontal, con el rostro descubierto y buena iluminación.")
+                if len(faces) > 1:
+                    raise HTTPException(status_code=422, detail="El selfie debe mostrar únicamente a la persona titular.")
+                x, y, w, h = faces[0]
+                if w < 90 or h < 90:
+                    raise HTTPException(status_code=422, detail="El rostro aparece demasiado pequeño. Acércate a la cámara y vuelve a tomar el selfie.")
+            else:
+                ratio = width / height
+                if width < 600 or height < 350 or not 1.20 <= ratio <= 2.10:
+                    raise HTTPException(status_code=422, detail="El archivo no parece una fotografía de una cédula o tarjeta de identidad. Sube la cara completa, en horizontal y sin recortar.")
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                if float(np.std(gray)) < 12:
+                    raise HTTPException(status_code=422, detail="La imagen del documento está demasiado oscura o borrosa. Toma otra fotografía con buena iluminación.")
+    except (UnidentifiedImageError, OSError, cv2.error):
+        raise HTTPException(status_code=415, detail="El archivo no es una imagen válida. Sube una fotografía JPG, PNG o WEBP.")
+
 @app.get("/scholarship-documents")
 def get_scholarship_documents(candidate: Candidate = Depends(current_candidate), db: Session = Depends(get_db)):
     scholarship_candidate(candidate)
@@ -254,7 +292,8 @@ async def upload_scholarship_document(
         raise HTTPException(status_code=413, detail="El archivo debe pesar máximo 8 MB")
     detected_type, extension = document_image_type(data)
     if not detected_type:
-        raise HTTPException(status_code=415, detail="Formato no válido. Sube una imagen JPG, PNG o WEBP")
+        raise HTTPException(status_code=415, detail="Formato no válido. Sube una imagen JPG, PNG o WEBP.")
+    validate_scholarship_image(data, document_type)
     if SCHOLARSHIP_DOCUMENT_DIR is None or not PRIVACY_POLICY_URL:
         raise HTTPException(status_code=503, detail="Configura el almacenamiento privado persistente y la política de tratamiento de datos antes de recibir documentos.")
     safe_original = Path(file.filename or "documento").name[:240]
