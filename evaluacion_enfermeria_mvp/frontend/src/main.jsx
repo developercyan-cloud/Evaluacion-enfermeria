@@ -146,6 +146,7 @@ if(result?.submitted||exam.submitted)return (
 <p>Las 25 preguntas abiertas quedan pendientes de revisión humana.</p>
 
 <p>El proceso de selección continuará y recibirá información a través del correo electrónico.</p>
+{[40,60].includes(scholarshipPercentage)&&<div className="scholarship-instruction">Porcentaje obtenido y conservado: <strong>{scholarshipPercentage}%</strong></div>}
 
 <button className="primary" onClick={pdf}>Descargar PDF individual</button>
 {isProfileAccount&&<button className="resume-scholarship" onClick={reopenOpenQuestions}>Completar las 25 respuestas abiertas pendientes</button>}
