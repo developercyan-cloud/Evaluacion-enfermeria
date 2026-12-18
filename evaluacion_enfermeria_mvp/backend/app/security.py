@@ -33,3 +33,17 @@ def current_candidate(token: str = Depends(oauth2), db: Session = Depends(get_db
     if not candidate or not candidate.active:
         raise HTTPException(status_code=401, detail="Cuenta no disponible")
     return candidate
+
+def create_admin_token(username: str):
+    exp = datetime.now(timezone.utc) + timedelta(minutes=int(os.getenv("JWT_EXPIRE_MINUTES", "720")))
+    return jwt.encode({"sub": username, "role": "admin", "exp": exp}, SECRET, algorithm=ALGORITHM)
+
+def current_admin(token: str = Depends(oauth2)):
+    try:
+        payload = jwt.decode(token, SECRET, algorithms=[ALGORITHM])
+        username = payload.get("sub")
+        if payload.get("role") != "admin" or not username:
+            raise ValueError("invalid role")
+        return username
+    except (JWTError, ValueError, KeyError):
+        raise HTTPException(status_code=403, detail="Se requiere una sesión administrativa")
