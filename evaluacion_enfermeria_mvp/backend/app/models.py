@@ -49,3 +49,13 @@ class ScholarshipSpin(Base):
     candidate_id: Mapped[int] = mapped_column(ForeignKey("candidates.id"), unique=True, index=True)
     percentage: Mapped[int] = mapped_column(Integer)
     spun_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class ScholarshipApplication(Base):
+    __tablename__ = "scholarship_applications"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    candidate_id: Mapped[int] = mapped_column(ForeignKey("candidates.id"), unique=True, index=True)
+    percentage: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(30), default="in_progress")
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
