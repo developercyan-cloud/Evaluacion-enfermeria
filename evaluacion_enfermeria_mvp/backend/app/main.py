@@ -153,6 +153,9 @@ def get_scholarship_application(candidate: Candidate = Depends(current_candidate
     if not spin or spin.percentage not in (40, 60):
         raise HTTPException(status_code=404, detail="No encontramos un beneficio promocional guardado para esta cuenta")
     row = db.query(ScholarshipApplication).filter_by(candidate_id=candidate.id).first()
+    required_types = ("selfie", "id_front", "id_back")
+    documents_complete = all(latest.get(kind, {}).get("uploaded", False) for kind in required_types)
+    consent_confirmed = bool(rows) and all(row.consent_confirmed for row in rows if row.document_type in required_types)
     return {
         "candidate_name": candidate.display_name,
         "document_number": candidate.username,
@@ -269,6 +272,9 @@ def get_scholarship_documents(candidate: Candidate = Depends(current_candidate),
             "id_front": latest.get("id_front", {"uploaded": False, "status": "missing"}),
             "id_back": latest.get("id_back", {"uploaded": False, "status": "missing"})
         },
+        "documents_complete": documents_complete,
+        "consent_confirmed": consent_confirmed,
+        "process_status": "documents_received_pending_review" if documents_complete and consent_confirmed else "documents_incomplete",
         "upload_enabled": SCHOLARSHIP_DOCUMENT_DIR is not None and bool(PRIVACY_POLICY_URL),
         "privacy_policy_url": PRIVACY_POLICY_URL or None,
         "privacy_notice": "Los archivos se guardan en almacenamiento privado de la plataforma y no se envían a la universidad desde este sistema."
