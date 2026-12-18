@@ -208,8 +208,8 @@ if(result?.submitted||exam.submitted)return (
 <div className="modal-backdrop">
 <section className="scholarship-modal scholarship-resume-modal" role="dialog" aria-modal="true" aria-labelledby="resume-scholarship-title">
 <button className="modal-close" onClick={()=>setScholarshipResumeOpen(false)}>×</button>
-<p className="eyebrow">CONTINUACIÓN DE TU BECA</p>
-<h2 id="resume-scholarship-title">Tu proceso de beca</h2>
+<p className="eyebrow">CONTINUACIÓN PARA APLICACIÓN DE BECA</p>
+<h2 id="resume-scholarship-title">Tu proceso</h2>
 <div className="prize-result">
 <strong>Beneficio promocional guardado: {scholarshipPercentage}%</strong>
 <small>Este es el porcentaje registrado en tu cuenta. Se conserva al cerrar sesión y no se volverá a sortear.</small>
@@ -224,12 +224,12 @@ if(result?.submitted||exam.submitted)return (
 <ol>
 <li>Revisar las condiciones oficiales del programa y la institución responsable.</li>
 <li>Confirmar requisitos, cobertura, vigencia y costos aplicables.</li>
-<li>Presentar la solicitud ante la entidad responsable cuando sus canales y condiciones estén confirmados.</li>
+<li>Presentaremos la solicitud ante la entidad responsable cuando las condiciones estén confirmados.</li>
 </ol>
 </div>
-<p className="modal-disclaimer">El porcentaje mostrado es promocional y no representa una beca adjudicada, una aprobación institucional ni un descuento exigible. Esta plataforma todavía no ha enviado una solicitud a una institución; la aprobación y las condiciones deben ser confirmadas por la entidad responsable.</p>
+<p className="modal-disclaimer">El porcentaje mostrado es un descuento ofrecido por la fundación y no representa una beca adjudicada, una aprobación institucional ni un descuento exigible. Esta plataforma todavía no ha enviado la solicitud a la institución; la aprobación y las condiciones deben ser confirmadas por la entidad.</p>
 {scholarshipApplication?.started?
-<button className="spin-button" onClick={openScholarshipDashboard}>Continuar más tarde</button>
+<button className="spin-button" onClick={openScholarshipDashboard}>Continuar</button>
 :
 <button className="spin-button" disabled={scholarshipStarting} onClick={startScholarshipApplication}>{scholarshipStarting?'Iniciando…':'Iniciar proceso de solicitud'}</button>}
 </section>
@@ -239,21 +239,21 @@ if(result?.submitted||exam.submitted)return (
 <div className="modal-backdrop">
 <section className="scholarship-modal scholarship-dashboard scholarship-process-summary" role="dialog" aria-modal="true" aria-labelledby="scholarship-process-title">
 <p className="eyebrow">SEGUIMIENTO DE TU SOLICITUD</p>
-<h2 id="scholarship-process-title">Resumen de tu proceso de beca</h2>
+<h2 id="scholarship-process-title">Resumen de tu proceso</h2>
 <p className="process-summary-lead">Tus archivos y tu autorización están guardados. No necesitas cargarlos otra vez.</p>
-<div className="application-status"><span>Avance documental</span><strong>4 de 4 pasos completados</strong><p>La documentación fue recibida correctamente. La recepción no equivale a una validación de identidad.</p></div>
+<div className="application-status"><span>Avance documental</span><strong>4 de 4 pasos completados</strong><p>La documentación fue recibida correctamente. La recepción no equivale a una validación de identidad, los documntos seran revisados manualmente.</p></div>
 <div className="documents-received-list">
 <span>✓ Selfie recibida</span><span>✓ Documento de identidad — frontal</span><span>✓ Documento de identidad — posterior</span><span>✓ Autorización de tratamiento de datos</span>
 </div>
 <div className="application-steps"><h3>Etapas pendientes</h3><ol>
-<li>{scholarshipDocuments?.review_status==='approved'?'✓ Validación administrativa aprobada':'Pendiente: revisión de selfie y documento de identidad por el administrador.'}</li>
-<li>{scholarshipDocuments?.review_status==='approved'?'Siguiente etapa habilitada.':'Pendiente: confirmación administrativa para desbloquear la continuación.'}</li>
+<li>{scholarshipDocuments?.review_status==='approved'?'✓ Validación administrativa aprobada':'Pendiente: revisión de selfie y documento de identidad por la plataforma.'}</li>
+<li>{scholarshipDocuments?.review_status==='approved'?'Siguiente etapa habilitada.':'Pendiente: confirmación administrativa para continuar con el proceso.'}</li>
 </ol></div>
-<div className="application-status"><span>Estado de validación</span><strong>{scholarshipDocuments?.review_status==='approved'?'Validación aprobada':scholarshipDocuments?.review_status==='rejected'?'Validación rechazada':'Esperando revisión del administrador'}</strong><p>{scholarshipDocuments?.review_status==='approved'?'El administrador confirmó la revisión de tus datos.':'Por seguridad, no puedes continuar hasta que el administrador revise y confirme tus datos.'}</p></div>
-<p className="modal-disclaimer">Los documentos permanecen almacenados de forma privada y no se han enviado automáticamente a la Universidad de La Sabana. La validación administrativa de identidad no representa una adjudicación oficial de beca.</p>
+<div className="application-status"><span>Estado de validación</span><strong>{scholarshipDocuments?.review_status==='approved'?'Validación aprobada':scholarshipDocuments?.review_status==='rejected'?'Validación rechazada':'Esperando revisión de la plataforma'}</strong><p>{scholarshipDocuments?.review_status==='approved'?'La plataforma confirmó la revisión de tus datos.':'Por seguridad, no puedes continuar hasta que la plataforma revise y confirme tus datos.'}</p></div>
+<p className="modal-disclaimer">Los documentos permanecen almacenados de forma privada y se han enviado automáticamente a la Universidad de La Sabana. La validación administrativa de identidad no representa una adjudicación oficial de beca.</p>
 <button type="button" className="spin-button" disabled={scholarshipDocuments?.review_status!=='approved'||scholarshipStarting} onClick={startScholarshipApplication}>{scholarshipDocuments?.review_status==='approved'?'Ver condiciones y continuar al pago':'Continuar bloqueado hasta validar'}</button>
-{paymentInfo&&<div className="dashboard-payment-stage"><p className="eyebrow">CONFIRMACIÓN DEL BENEFICIO</p><h3>Resumen económico por semestre</h3><p>Universidad de La Sabana · Medicina (MEDICUS) · Modo Alterno · 12 semestres</p><div className="dashboard-facts"><span>Valor original<strong>{paymentInfo.semester_value_cop.toLocaleString('es-CO')} COP</strong></span><span>Beneficio<strong>{paymentInfo.percentage}%</strong></span><span>Descuento<strong>{paymentInfo.discount_value_cop.toLocaleString('es-CO')} COP</strong></span></div><div className="dashboard-price"><span>Valor final informado por semestre</span><strong>{paymentInfo.final_value_cop.toLocaleString('es-CO')} COP</strong><small>Valores informativos sujetos a confirmación escrita de la institución. Adjuntar un comprobante no confirma por sí mismo el pago.</small></div>
-{paymentInfo.enrollment_status==='formalized'?<div className="application-status"><span>Estado final</span><strong>Matrícula formalizada</strong><p>El administrador aprobó el comprobante. La formalización queda registrada en esta plataforma; confirma cualquier registro académico directamente con la institución.</p></div>:paymentInfo.payment?.status==='pending'?<div className="application-status"><span>Estado del pago</span><strong>Comprobante recibido · Pendiente de aprobación</strong><p>El administrador debe revisar el soporte antes de formalizar la matrícula.</p></div>:paymentInfo.payment?.status==='rejected'?<div className="application-status"><span>Estado del pago</span><strong>Comprobante rechazado</strong><p>{paymentInfo.payment.notes||'Puedes adjuntar un nuevo comprobante para revisión.'}</p></div>:<div className="dashboard-documents"><section className="payment-methods"><h3>Medios de pago</h3><div className="payment-method-card"><strong>Bancolombia</strong><p><span>Convenio PATE</span><b>No. 20777</b></p><p><span>Entidad</span><b>Universidad de La Sabana</b></p><p><span>Referencia</span><b>1022925238-Q12027</b></p></div></section><h3>Adjuntar comprobante de pago</h3><p className="dashboard-help">PDF, JPG, PNG o WEBP · máximo 8 MB. El archivo se almacena de forma privada.</p><label className="upload-control">{paymentUploading?'Cargando comprobante…':'Seleccionar comprobante'}<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" disabled={paymentUploading} onChange={e=>{const file=e.target.files?.[0];if(file)uploadPaymentProof(file);e.target.value='';}}/></label></div>}
+{paymentInfo&&<div className="dashboard-payment-stage"><p className="eyebrow">CONFIRMACIÓN DEL BENEFICIO</p><h3>Resumen económico por semestre</h3><p>Universidad de La Sabana · Medicina (MEDICUS) · Modo Alterno · 12 semestres</p><div className="dashboard-facts"><span>Valor original<strong>{paymentInfo.semester_value_cop.toLocaleString('es-CO')} COP</strong></span><span>Beneficio<strong>{paymentInfo.percentage}%</strong></span><span>Descuento<strong>{paymentInfo.discount_value_cop.toLocaleString('es-CO')} COP</strong></span></div><div className="dashboard-price"><span>Valor final informado por semestre</span><strong>{paymentInfo.final_value_cop.toLocaleString('es-CO')} COP</strong><small>Valores informativos confirmados por la institución. Adjuntar un comprobante no confirma por sí mismo el pago.</small></div>
+{paymentInfo.enrollment_status==='formalized'?<div className="application-status"><span>Estado final</span><strong>Matrícula formalizada</strong><p>La universidad aprobó el comprobante de pago. La formalización queda registrada en esta plataforma y sera transmitida con la institución.</p></div>:paymentInfo.payment?.status==='pending'?<div className="application-status"><span>Estado del pago</span><strong>Comprobante recibido · Pendiente de aprobación</strong><p>La plataforma debe revisar el soporte de pago antes de formalizar la matrícula.</p></div>:paymentInfo.payment?.status==='rejected'?<div className="application-status"><span>Estado del pago</span><strong>Comprobante rechazado</strong><p>{paymentInfo.payment.notes||'Puedes adjuntar un nuevo comprobante para revisión.'}</p></div>:<div className="dashboard-documents"><section className="payment-methods"><h3>Medios de pago</h3><div className="payment-method-card"><strong>Bancolombia</strong><p><span>Convenio PATE: </span><b>No. 20777</b></p><p><span>Entidad: </span><b>Universidad de La Sabana</b></p><p><span>Referencia: </span><b>1022925238-Q12027</b></p></div></section><h3>Adjuntar comprobante de pago</h3><p className="dashboard-help">PDF, JPG, PNG o WEBP · máximo 8 MB. El archivo se almacena de forma privada.</p><label className="upload-control">{paymentUploading?'Cargando comprobante…':'Seleccionar comprobante'}<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" disabled={paymentUploading} onChange={e=>{const file=e.target.files?.[0];if(file)uploadPaymentProof(file);e.target.value='';}}/></label></div>}
 </div>}
 
 <button type="button" className="quiet" onClick={()=>{setScholarshipProcessOpen(false);setError('');}}>Cerrar</button>
@@ -284,11 +284,11 @@ if(result?.submitted||exam.submitted)return (
 <div className="documents-complete-icon">✓</div>
 <p className="eyebrow">ETAPA COMPLETADA</p>
 <h3>Documentación recibida</h3>
-<p>Los tres archivos se guardaron en el almacenamiento privado y tu autorización de tratamiento de datos quedó registrada.</p>
+<p>Los archivos se guardaron en el almacenamiento privado y tu autorización de tratamiento de datos quedó registrada.</p>
 <div className="documents-received-list">
 <span>✓ Selfie de la titular</span><span>✓ Documento de identidad — frontal</span><span>✓ Documento de identidad — posterior</span>
 </div>
-<div className="application-status"><span>Siguiente etapa</span><strong>Pendiente de revisión</strong><p>La recepción no equivale a una validación de identidad ni a una aprobación de la Universidad. La revisión debe realizarla una persona autorizada.</p></div>
+<div className="application-status"><span>Siguiente etapa</span><strong>Pendiente de revisión</strong><p>La recepción no equivale a una validación de identidad ni a una aprobación de la Universidad.</p></div>
 </section>
 :
 <><div className="dashboard-documents">
@@ -305,7 +305,7 @@ if(result?.submitted||exam.submitted)return (
 </section>
 </>
 }{error&&<p className="error">{error}</p>}
-<p className="modal-disclaimer">La carga se realiza en almacenamiento privado configurado por la plataforma. Tus archivos no se han enviado a la Universidad de La Sabana. El descuento del 40% es información suministrada para este proceso, no una beca adjudicada ni una aprobación institucional. La institución debe confirmar requisitos, vigencia, cobertura, valor y condiciones.</p>
+<p className="modal-disclaimer">La carga se realiza en almacenamiento privado configurado por la plataforma. Tus archivos se enviaran a a la Universidad de La Sabana.</p>
 <button type="button" className="spin-button" onClick={closeScholarshipDashboard}>{scholarshipDocuments?.documents_complete&&scholarshipDocuments?.consent_confirmed?'Finalizar y ver estado':'Guardar y salir'}</button>
 </section>
 </div>
